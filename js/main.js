@@ -90,6 +90,8 @@
     el.style.fontSize = `${size}px`;
   }
   const fitAll = () => $$('[data-fit]').forEach(fit);
+  // Typekit fonts arrive when first used, after the first fit: measure again once they're in
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { fitAll(); window.ScrollTrigger && ScrollTrigger.refresh(); });
 
   // Letters swell (wider + heavier) as the pointer gets close — variable font magic.
   function stretchy(target, opts = {}) {
@@ -216,9 +218,11 @@
 
   // header: name left, main links in the middle (with counts), Contact as the one button.
   // On phones the links move into a full-screen menu.
+  // a case page of one of the other projects (window.OTHER) lights up "Other projects" instead of "Work"
+  const otherCase = (window.OTHER || []).some((o) => o.slug === new URLSearchParams(location.search).get('p'));
   const NAV = () => [
-    { href: 'index.html#works', label: 'Work', count: PROJECTS.length, active: path === 'index.html' || page === 'project' },
-    { href: 'archive.html', label: 'Archive', count: (window.ARCHIVE || []).length, active: path === 'archive.html' },
+    { href: 'index.html#works', label: 'Work', count: PROJECTS.length, active: path === 'index.html' || (page === 'project' && !otherCase) },
+    { href: 'others.html', label: 'Mooore work', active: path === 'others.html' || path === 'archive.html' || (page === 'project' && otherCase) },
     { href: 'wip.html', label: 'Now', active: path === 'wip.html' },
     { href: 'about.html', label: 'About', active: path === 'about.html' },
   ];
@@ -237,10 +241,6 @@
       </a>
       <nav class="header__nav" aria-label="Main">${links}</nav>
       <div class="header__end">
-        <button class="music-toggle mono" type="button" data-music aria-pressed="false" aria-label="${t('musicLabel')}">
-          <span class="music-toggle__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="music-toggle__label">${t('musicOff')}</span>
-        </button>
         <a class="header__cta${path === 'contact.html' ? ' is-active' : ''}" href="contact.html" data-label="Contact">Contact</a>
         <button class="header__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       </div>`;
@@ -252,7 +252,7 @@
     menu.innerHTML = `
       <nav class="menu__links display">
         ${[...NAV(), { href: 'contact.html', label: 'Contact', active: path === 'contact.html' }].map((l, i) => `
-        <a class="menu__link${l.active ? ' is-active' : ''}" href="${l.href}" data-label="${l.label}"><span class="line"><span class="line__in">${l.label}</span></span><sup class="mono">${String(i + 1).padStart(2, '0')}</sup></a>`).join('')}
+        <a class="menu__link${l.active ? ' is-active' : ''}" href="${l.href}" data-label="${l.label}"><span class="line"><span class="line__in">${l.label}</span></span></a>`).join('')}
       </nav>
       <div class="menu__foot mono">${socialLinks()}<a class="u-link" href="mailto:${SITE.email}">${SITE.email}</a></div>`;
     document.body.prepend(menu);
@@ -278,43 +278,44 @@
     return h;
   }
 
-  // music toggle in the header: four bars that move while the music plays
-  function initMusicToggle() {
-    const btn = $('[data-music]');
-    if (!btn || !window.Music) return;
-    const sync = (on) => {
-      btn.setAttribute('aria-pressed', on);
-      btn.classList.toggle('is-on', on);
-      $('.music-toggle__label', btn).textContent = on ? t('musicOn') : t('musicOff');
-    };
-    sync(Music.on); // shows what you actually hear: off until the first click starts the music
-    btn.addEventListener('click', () => Music.toggle());
-    Music.onChange(sync);
-  }
+  // icons from the 3D logo: the radiation sign and the traffic cone (currentColor, sized by CSS)
+  const ICONS = {
+    trefoil: (cls = '') => `<svg class="ico ico--trefoil ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 15.12L17.3 21.18A10.6 10.6 0 0 1 6.7 21.18L10.2 15.12A3.6 3.6 0 0 0 13.8 15.12ZM8.4 12.0L1.4 12.0A10.6 10.6 0 0 1 6.7 2.82L10.2 8.88A3.6 3.6 0 0 0 8.4 12.0ZM13.8 8.88L17.3 2.82A10.6 10.6 0 0 1 22.6 12.0L15.6 12.0A3.6 3.6 0 0 0 13.8 8.88Z" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/></svg>`,
+    // filled = being made; outline = not started yet
+    cone: (filled = true, cls = '') => `<svg class="ico ico--cone ${cls}" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.3 1.5h3.4L11 12H3z" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linejoin="round"/><path d="M4.6 5h4.8M3.9 8.4h6.2" stroke="${filled ? 'var(--bg, #fff)' : 'currentColor'}" stroke-width="1.4"/><rect x="1" y="12" width="12" height="1.5" fill="currentColor"/></svg>`,
+  };
 
   function renderFooter() {
     const slot = $('[data-footer]');
     if (!slot) return;
-    const mini = slot.dataset.footer === 'mini';
     const year = new Date().getFullYear();
+    // the same footer on every page: picture + contact, then the links, then the small print
     slot.outerHTML = `
-      <footer class="footer${mini ? ' footer--mini' : ''}" data-header="light">
-        ${mini ? '' : `
-        <a href="contact.html" class="footer__big display" data-fit="1" data-cursor="Say hi" data-label="Contact">
-          <span class="line"><span class="line__in" data-split>${t('footerBig')}</span></span>
-        </a>
-        <a class="footer__email u-link" data-email href="#"></a>`}
-        <div class="footer__grid mono">
-          <div><span>©${year}</span><span>${SITE.name}</span><span>${t('footerRights')}</span></div>
-          <div>${socialLinks()}</div>
-          <div>
-            <a class="u-link" href="index.html#works" data-label="Work">Work</a>
-            <a class="u-link" href="archive.html">Archive</a>
-            <a class="u-link" href="wip.html">Now</a>
-            <a class="u-link" href="about.html">About</a>
-            <a class="u-link" href="contact.html">Contact</a>
+      <footer class="footer foot" data-header="dark">
+        <div class="foot__body">
+        <div class="foot__main">
+          <div class="foot__say">
+            <a class="foot__title display" href="contact.html" data-label="Contact">${t('footerBig')}</a>
+            <p class="foot__role">${SITE.name}, ${SITE.role.join(' ').toLowerCase()} from ${SITE.location}.</p>
+            <a class="foot__email u-link" data-email href="#"></a>
           </div>
-          <div><span>${t('footerTime')}, ${SITE.location}</span><span data-clock></span><button class="u-link" data-top>${t('backToTop')}</button></div>
+        </div>
+        <div class="foot__cols mono">
+          <div>
+            <p class="foot__label">${t('footerPages')}</p>
+            <a class="u-link" href="index.html#works" data-label="Work">Work</a>
+            <a class="u-link" href="others.html" data-label="Mooore work">Mooore work</a>
+            <a class="u-link" href="wip.html" data-label="Now">Now</a>
+            <a class="u-link" href="about.html" data-label="About">About</a>
+            <a class="u-link" href="contact.html" data-label="Contact">Contact</a>
+          </div>
+          <div><p class="foot__label">${t('footerElsewhere')}</p>${socialLinks()}</div>
+          <div><p class="foot__label">${t('footerTime')}, ${SITE.location}</p><span data-clock></span></div>
+        </div>
+        <div class="foot__base mono">
+          <span>©${year} ${SITE.name}. ${t('footerRights')}</span>
+          <button class="u-link" data-top>${t('backToTop')}</button>
+        </div>
         </div>
       </footer>`;
   }
@@ -355,6 +356,8 @@
         onToggle: (self) => self.isActive && (header.dataset.theme = sec.dataset.header),
       });
     });
+    // once the page scrolls, the header gets a backing in the page colour so it never sits on top of text
+    ScrollTrigger.create({ start: 60, end: 'max', onToggle: (self) => header.classList.toggle('is-stuck', self.isActive) });
   }
 
   /* ---------------------------------------------------------------- lenis */
@@ -420,9 +423,13 @@
     overlay.innerHTML = '<div class="transition__col"></div>'.repeat(5) + '<div class="transition__label display"></div>';
     document.body.appendChild(overlay);
   }
-  const cols = $$('.transition__col', overlay);
   const overlayLabel = $('.transition__label', overlay);
-  gsap.set(cols, { scaleY: 1 });
+  // a calm fade with a spinning radioactive sign (yellow disc, blue trefoil); columns and label stay hidden
+  overlay.insertAdjacentHTML('beforeend', `<svg class="transition__sign" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.6" fill="var(--hz-yellow)" stroke="var(--hz-blue)" stroke-width="0.8"/><path d="M13.8 15.12L17.3 21.18A10.6 10.6 0 0 1 6.7 21.18L10.2 15.12A3.6 3.6 0 0 0 13.8 15.12ZM8.4 12.0L1.4 12.0A10.6 10.6 0 0 1 6.7 2.82L10.2 8.88A3.6 3.6 0 0 0 8.4 12.0ZM13.8 8.88L17.3 2.82A10.6 10.6 0 0 1 22.6 12.0L15.6 12.0A3.6 3.6 0 0 0 13.8 8.88Z" fill="var(--hz-blue)" transform="translate(12 12) scale(0.82) translate(-12 -12)"/><circle cx="12" cy="12" r="1.7" fill="var(--hz-blue)"/></svg>`);
+  const sign = $('.transition__sign', overlay);
+  const spin = gsap.to(sign, { rotation: 360, duration: 2.4, ease: 'none', repeat: -1 });
+  const SHUT = 1, ABOVE = 0; // overlay opacity: shown / gone
+  gsap.set(overlay, { opacity: SHUT });
 
   const samePage = (url) =>
     url.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '') &&
@@ -431,20 +438,20 @@
   function leave(href, label) {
     lenis && lenis.stop();
     window.Music && Music.fadeOut();
-    overlayLabel.textContent = label || '';
     try { sessionStorage.setItem('lh-label', label || ''); } catch (_) {}
+    spin.play();
     gsap.timeline({ onComplete: () => (location.href = href) })
-      .set(cols, { transformOrigin: 'bottom' })
-      .fromTo(cols, { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'power3.inOut', stagger: 0.06 })
-      .fromTo(overlayLabel, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.45);
+      .fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 0)
+      .fromTo(sign, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.6)' }, 0.15)
+      .to({}, { duration: 0.15 });
   }
 
   function enter() {
     try { sessionStorage.removeItem('lh-label'); } catch (_) {}
-    return gsap.timeline()
-      .to(overlayLabel, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
-      .set(cols, { transformOrigin: 'top' }, 0)
-      .to(cols, { scaleY: 0, duration: 1, ease: 'power3.inOut', stagger: 0.06 }, 0.15);
+    return gsap.timeline({ onComplete: () => spin.pause() })
+      .to(sign, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
+      .to(overlay, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 0.15)
+      .from('main', { y: 30, duration: 1.2, ease: 'expo.out', clearProps: 'transform' }, 0.2);
   }
 
   document.addEventListener('click', (e) => {
@@ -471,7 +478,7 @@
 
   // Coming back via the browser's back button restores a cached page — reset overlay.
   addEventListener('pageshow', (e) => {
-    if (e.persisted) { gsap.set(cols, { scaleY: 0 }); gsap.set(overlayLabel, { opacity: 0 }); lenis && lenis.start(); }
+    if (e.persisted) { gsap.set(overlay, { opacity: 0 }); spin.pause(); gsap.set(overlayLabel, { opacity: 0 }); lenis && lenis.start(); }
   });
 
   /* ------------------------------------------------------------ preloader */
@@ -486,12 +493,12 @@
     // calm: the name, a thin line that fills slowly, a quiet counter; then it fades away
     el.innerHTML = `
       <div class="preloader__mid">
-        <p class="preloader__name">${SITE.name}</p>
+        <p class="preloader__name display">${SITE.name}</p>
         <div class="preloader__bar"><span></span></div>
         <p class="preloader__meta mono"><span>${SITE.role.join(' ')}</span><span class="preloader__count">000</span></p>
       </div>`;
     document.body.appendChild(el);
-    gsap.set(cols, { scaleY: 0 });
+    gsap.set(overlay, { opacity: 0 });
     gsap.set(overlayLabel, { opacity: 0 });
     lenis && lenis.stop();
 
@@ -512,28 +519,28 @@
 
   function prepareReveals() {
     if (reduce) return;
-    $$('[data-reveal="lines"]').forEach((el) => gsap.set($$('.line__in', el), { yPercent: 110 }));
-    $$('[data-reveal="chars"]').forEach((el) => gsap.set($$('.ch', el), { yPercent: 110 }));
-    $$('[data-reveal="fade"]').forEach((el) => gsap.set(el, { y: 16, opacity: 0 }));
-    $$('[data-reveal="stagger"]').forEach((el) => gsap.set(el.children, { y: 12, opacity: 0 }));
-    $$('[data-reveal="clip"]').forEach((el) => gsap.set(el, { opacity: 0 }));
+    $$('[data-reveal="lines"]').forEach((el) => gsap.set($$('.line__in', el), { yPercent: 105 }));
+    $$('[data-reveal="chars"]').forEach((el) => gsap.set($$('.ch', el), { yPercent: 105, opacity: 0 }));
+    $$('[data-reveal="fade"]').forEach((el) => gsap.set(el, { y: 40, opacity: 0 }));
+    $$('[data-reveal="stagger"]').forEach((el) => gsap.set(el.children, { y: 48, opacity: 0 }));
+    $$('[data-reveal="clip"]').forEach((el) => gsap.set(el, { clipPath: 'inset(12% 6% 12% 6%)', opacity: 0 }));
   }
 
   function playReveals() {
     if (reduce) return;
     const on = (el, fn) =>
-      ScrollTrigger.create({ trigger: el, start: 'top 97%', once: true, onEnter: fn });
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: fn });
 
     $$('[data-reveal="lines"]').forEach((el) =>
-      on(el, () => gsap.to($$('.line__in', el), { yPercent: 0, duration: 1.8, ease: 'power3.out', stagger: 0.12 })));
+      on(el, () => gsap.to($$('.line__in', el), { yPercent: 0, duration: 1.6, ease: 'expo.out', stagger: 0.1 })));
     $$('[data-reveal="chars"]').forEach((el) =>
-      on(el, () => gsap.to($$('.ch', el), { yPercent: 0, duration: 1.6, ease: 'power3.out', stagger: 0.03 })));
+      on(el, () => gsap.to($$('.ch', el), { yPercent: 0, opacity: 1, duration: 1.5, ease: 'expo.out', stagger: 0.025 })));
     $$('[data-reveal="fade"]').forEach((el) =>
-      on(el, () => gsap.to(el, { y: 0, opacity: 1, duration: 1.8, ease: 'power2.out' })));
+      on(el, () => gsap.to(el, { y: 0, opacity: 1, duration: 1.6, ease: 'expo.out' })));
     $$('[data-reveal="stagger"]').forEach((el) =>
-      on(el, () => gsap.to(el.children, { y: 0, opacity: 1, duration: 1.6, ease: 'power2.out', stagger: 0.1 })));
+      on(el, () => gsap.to(el.children, { y: 0, opacity: 1, duration: 1.5, ease: 'expo.out', stagger: 0.09 })));
     $$('[data-reveal="clip"]').forEach((el) =>
-      on(el, () => gsap.to(el, { opacity: 1, duration: 2, ease: 'power2.out' })));
+      on(el, () => gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.6, ease: 'expo.out', clearProps: 'clipPath' })));
 
     $$('[data-parallax]').forEach((img) => {
       gsap.fromTo(img, { yPercent: -15 }, {
@@ -569,7 +576,6 @@
       document.body.insertAdjacentHTML('afterbegin', `<a class="skip-link" href="#${main.id}">Skip to content</a>`);
       $('.skip-link').addEventListener('click', (e) => { e.preventDefault(); main.focus(); scrollTo(main); });
     }
-    initMusicToggle();
     renderFooter();
     fillText();
     fillSiteData();
@@ -583,9 +589,6 @@
     $$('[data-split]').forEach(splitChars);
     try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]); } catch (_) {}
     fitAll();
-
-    const footerBig = $('.footer__big');
-    if (footerBig) stretchy(footerBig, { listen: $('.footer'), radius: 0.18 });
 
     prepareReveals();
     initHooks.forEach((fn) => fn());
@@ -607,7 +610,7 @@
       readyHooks.forEach((fn) => fn());
     };
     if (loader) loader.add(go, '-=0.9');
-    else if (reduce) { gsap.set(cols, { scaleY: 0 }); gsap.set(overlayLabel, { opacity: 0 }); go(); }
+    else if (reduce) { gsap.set(overlay, { opacity: 0 }); gsap.set(overlayLabel, { opacity: 0 }); go(); }
     else enter().add(go, 0.45);
     window.__siteBooted = true;
 
@@ -655,5 +658,6 @@
     wait: (promise) => waits.push(promise),
     onReady: (fn) => (isReady ? fn() : readyHooks.push(fn)),
     projects: PROJECTS,
+    icons: ICONS,
   };
 })();

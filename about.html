@@ -6,10 +6,8 @@
   <title>About | Luca Hauspie</title>
   <meta name="description" content="About Luca Hauspie, digital designer and creative developer from Belgium.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
+  <link rel="stylesheet" href="https://use.typekit.net/ooc3ilc.css">
   <link rel="stylesheet" href="css/style.css">
   <script>setTimeout(function(){if(!window.__siteBooted){var t=document.querySelector('.transition');t&&t.remove();}},5000);</script>
 </head>
@@ -24,14 +22,14 @@
       <div class="about-hero__portrait screen" data-reveal="clip">
         <img src="assets/about/portrait.webp" alt="Portrait of Luca Hauspie" data-parallax>
       </div>
-      <h1 class="display page-hero__title about-hero__title" data-fit="1" data-fit-vh="0.62" data-reveal="chars">
+      <h1 class="display page-hero__title about-hero__title" data-fit="1" data-fit-vh="0.44" data-reveal="chars">
         <span class="line"><span class="line__in" data-split>About</span></span>
         <span class="line"><span class="line__in" data-split>(Me)</span></span>
       </h1>
       <div class="page-hero__row mono" data-reveal="stagger">
         <!-- facts come from content/about.md (## Hero) -->
         <span class="about-facts" data-facts></span>
-        <span>(Status)<br><span data-availability></span></span>
+        <span class="fact fact--status"><span class="fact__k">Status</span><span class="fact__v" data-availability></span></span>
       </div>
     </section>
 
@@ -49,7 +47,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
   <script src="js/data.js" defer></script>
-  <script src="js/audio.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/about.js" defer></script>
 </body>

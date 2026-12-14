@@ -42,6 +42,8 @@ window.TEXT = {
   footerBig: 'Let’s talk',
   footerRights: 'All rights reserved',
   footerTime: 'Local time',
+  footerPages: 'Pages',
+  footerElsewhere: 'Elsewhere',
   backToTop: 'Back to top ↑',
 
   // project pages
@@ -70,14 +72,18 @@ window.TEXT = {
   wipStatus: 'In progress',
   wipButton: 'see what I’m making', // button on highlighted skills on the About page
 
+  // other projects page (others.html)
+  othersTitle: 'Mooore work',
+  othersIntro: 'School projects outside my top five: smaller briefs and side tracks, still with a full case.',
+
   // archive page
   archiveTitle: 'Archive',
-  archiveIntro: 'Older graphic design work: posters and cover art I made before I started studying, self-taught and mostly for bands and for fun. My school projects are under Work.',
+  archiveIntro: 'Older graphic design work: posters and cover art I made before I started studying, self-taught and mostly for bands and for fun.',
   archiveClose: 'Close',
 
 
   // contact page title
-  contactTitle: 'Say hi!',
+  contactTitle: 'Contact',
 };
 
 /* Work in progress ---------------------------------------------------------
@@ -393,6 +399,57 @@ window.PROJECTS = [
         },
       ],
     },
+    gallery: [],
+  },
+];
+
+/* Other projects ------------------------------------------------------------
+   Projects that aren't in the top five: listed on others.html, each with its own case page
+   (project.html?p=<slug>). Same fields as PROJECTS above, plus:
+   - prototype: (optional) { url, file } a Figma prototype, embedded in a phone frame on the case page,
+                with a button to the prototype and one to the Figma design file (file)
+   - showcase items can be { src, scroll: true } for a long screen you scroll through inside its frame
+   ------------------------------------------------------------------------- */
+window.OTHER = [
+  {
+    slug: 'miles-and-meals',
+    title: 'Miles & Meals',
+    lines: ['MILES', '& MEALS'],
+    year: '2026',
+    tags: ['Brand identity', 'App design', 'Packaging'],
+    context: 'School project, Howest (Visual design 4)',
+    role: 'Brand identity, app design & prototype',
+    color: '#F3E7E2', // Origin white, from the brandboard
+    ink: '#161616', // Mastercraft black
+    cover: 'assets/projects/miles-and-meals/brand/logo.webp', // first page of the brandboard
+    still: 'assets/projects/miles-and-meals/brand/logo.webp', // the cover doubles as the full-screen hero
+    outline: true, // hairline around every image, the pages are close to the background colour
+    // rows: { heading } = subtitle, { label, imgs } = images, { label, prototype } = Figma embed, { label, link } = button
+    showcase: [
+      { heading: 'Brandboard' },
+      { label: 'Logo', imgs: ['assets/projects/miles-and-meals/brand/base.webp', 'assets/projects/miles-and-meals/brand/detail.webp', 'assets/projects/miles-and-meals/brand/construction.webp'] },
+      { label: 'Logo variants', imgs: ['assets/projects/miles-and-meals/brand/logo-variants.webp'] },
+      { label: 'Colours and typography', imgs: ['assets/projects/miles-and-meals/brand/palette.webp', 'assets/projects/miles-and-meals/brand/typography.webp'] },
+      { label: 'Icons and photography', imgs: ['assets/projects/miles-and-meals/brand/icons.webp', 'assets/projects/miles-and-meals/brand/photography.webp'] },
+      { label: 'The three boxes', imgs: ['assets/projects/miles-and-meals/brand/boxes.webp'] },
+      { label: 'Pattern: Street Made', imgs: ['assets/projects/miles-and-meals/brand/pattern-street-made.webp', 'assets/projects/miles-and-meals/brand/pattern-street-made-tile.webp'] },
+      { label: 'Pattern: Neighbourhood Bakes', imgs: ['assets/projects/miles-and-meals/brand/pattern-bakes.webp', 'assets/projects/miles-and-meals/brand/pattern-bakes-tile.webp'] },
+      { label: 'Pattern: Local Legend', imgs: ['assets/projects/miles-and-meals/brand/pattern-local-legend.webp', 'assets/projects/miles-and-meals/brand/pattern-local-legend-tile.webp'] },
+      { label: 'Packaging', imgs: ['assets/projects/miles-and-meals/brand/packaging.webp'] },
+      { label: 'Recipe cards', imgs: ['assets/projects/miles-and-meals/brand/recipe-cards.webp'] },
+      { label: 'Social media', imgs: ['assets/projects/miles-and-meals/brand/social.webp'] },
+      { heading: 'App design' },
+      { label: 'Prototype', prototype: 'https://www.figma.com/proto/dWsBUofuj7pMqz0oHuU3kx/Miles---Meals?node-id=59453-14394&page-id=6817%3A1887&starting-point-node-id=59453%3A14394&t=dxfi8ZWwITEmbw8U-1' },
+      { label: 'Onboarding', phone: true, imgs: ['assets/projects/miles-and-meals/app/intro-discover.webp', 'assets/projects/miles-and-meals/app/intro-box.webp', 'assets/projects/miles-and-meals/app/intro-easy.webp', 'assets/projects/miles-and-meals/app/intro-delivered.webp'] },
+      { label: 'Choose your box', phone: true, imgs: ['assets/projects/miles-and-meals/app/box-local-legend-selected.webp', 'assets/projects/miles-and-meals/app/box-bakes-selected.webp', 'assets/projects/miles-and-meals/app/box-street-made-selected.webp'] },
+      { label: 'Subscription setup', phone: true, imgs: ['assets/projects/miles-and-meals/app/veggie-yes.webp', 'assets/projects/miles-and-meals/app/servings-4.webp', 'assets/projects/miles-and-meals/app/frequency-weekly.webp', 'assets/projects/miles-and-meals/app/delivery-tuesday.webp'] },
+      { label: 'Final check', phone: true, imgs: ['assets/projects/miles-and-meals/app/final-check.webp', 'assets/projects/miles-and-meals/app/thank-you.webp', 'assets/projects/miles-and-meals/app/app-store.webp'] },
+      { label: 'Home, explore and city guide', phone: true, imgs: [{ src: 'assets/projects/miles-and-meals/app/home.webp', scroll: true }, { src: 'assets/projects/miles-and-meals/app/explore.webp', scroll: true }, { src: 'assets/projects/miles-and-meals/app/city.webp', scroll: true }] },
+      { label: 'Recipe', phone: true, imgs: [{ src: 'assets/projects/miles-and-meals/app/recipe-nutrition.webp', scroll: true }, { src: 'assets/projects/miles-and-meals/app/recipe-instructions.webp', scroll: true }, 'assets/projects/miles-and-meals/app/recipe-video.webp'] },
+      { label: 'My box and favourites', phone: true, imgs: [{ src: 'assets/projects/miles-and-meals/app/my-box.webp', scroll: true }, { src: 'assets/projects/miles-and-meals/app/favourites.webp', scroll: true }, 'assets/projects/miles-and-meals/app/favourites-empty.webp'] },
+      { heading: 'Process' },
+      { label: 'Figma process file', link: { href: 'https://www.figma.com/design/dWsBUofuj7pMqz0oHuU3kx/Miles---Meals?node-id=6817-1889&t=4AtFUezxRIP9DHAC-1', text: 'Open the Figma file' } },
+    ],
     gallery: [],
   },
 ];

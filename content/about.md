@@ -6,8 +6,10 @@
   ## Intro: the intro paragraphs, side by side (up to three). **word** = bold, *word* = italic.
   ## My take on AI: a separate article at the bottom of the page. Plain paragraphs, a blank line between them.
   Every other "## Heading" with a list becomes a numbered chapter, in this order.
-  List items are "- Big text | small text on the right".
-  End an item with " *" to highlight it with a button to the Work in progress page.
+  List items are "- Big text | small text | work it shows up in".
+  The third part is optional: project titles (or slugs), titles from the Now page, or "Archive",
+  separated by commas. Each becomes a link. Leave it empty when no project shows the skill.
+  An item ending in " *" without named work links to the Now page.
   Text above a list (not starting with "- ") is shown as a short intro for that chapter.
   ## Education and ## Experience are shown side by side as a CV:
   "- Place | role or programme | period".
@@ -28,31 +30,31 @@ I’ve always been drawn to things that feel young and full of energy. Think of 
 
 ## Disciplines
 
-- Motion design | Animation & video
-- Webdesign | Sites that move
-- Graphic design | Type & layout
-- Branding | Identity systems
-- UX/UI design | Apps & interfaces
-- Interactive media | Installations
+- Motion design | Animation & video | Juke Snowboards, Myst
+- Webdesign | Sites that move | Gabber Unleashed, Type01 Conference
+- Graphic design | Type & layout | Archive
+- Branding | Identity systems | Miles & Meals
+- UX/UI design | Apps & interfaces | Type01 Conference, Miles & Meals, Myst
+- Interactive media | Installations | Too Wild To Be Contained, Myst, AERATA
 
 ## Visual tools
 
 - Photoshop | Image
 - Illustrator | Vector
-- After Effects | Motion
-- MadMapper | Projection mapping
-- Blender | 3D *
+- After Effects | Motion | Juke Snowboards
+- MadMapper | Projection mapping | Myst
+- Blender | 3D | TWOJEYS *
 
 ## Code
 
-- HTML | Structure
-- CSS | Layout & style
+- HTML | Structure | Gabber Unleashed
+- CSS | Layout & style | Gabber Unleashed
 - JavaScript | Interaction
-- React (Native) | Web & apps
-- GSAP | Animation
+- React (Native) | Web & apps | Myst
+- GSAP | Animation | Too Wild To Be Contained
 - ML5 | Machine learning
 - Arduino (basics) | Electronics
-- WebGPU / Three.js (learning) | 3D on the web *
+- WebGPU / Three.js (learning) | 3D on the web | Sunday Session *
 
 ## Education
 
@@ -69,9 +71,9 @@ I’ve always been drawn to things that feel young and full of energy. Think of 
 
 Getting closer to the music industry has always been a dream of mine. Next, I want to learn TouchDesigner and Resolume and make visuals that move with the music, live.
 
-- Resolume | To learn, Jan 2027
-- TouchDesigner | To learn, Jan 2027
-- Live visuals | For shows & concerts
+- Resolume | To learn, Jan 2027 | Live visuals
+- TouchDesigner | To learn, Jan 2027 | Live visuals
+- Live visuals | For shows & concerts | Live visuals
 
 ## My take on AI
 

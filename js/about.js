@@ -29,7 +29,7 @@
     if (facts) {
       facts.outerHTML = (hero ? items(hero.body) : []).map((f) => {
         const [label, ...rest] = f.split(':');
-        return `<span>(${esc(label.trim())})<br>${esc(rest.join(':').trim())}</span>`;
+        return `<span class="fact"><span class="fact__k">${esc(label.trim())}</span><span class="fact__v">${esc(rest.join(':').trim())}</span></span>`;
       }).join('');
     }
 
@@ -51,8 +51,7 @@
     const cvHtml = (num) => `
     <section class="chapter chapter--cv" data-header="light">
       <div class="chapter__head">
-        <div class="display chapter__num"><span data-split>${pad(num)}</span></div>
-        <p class="mono">${cv.map((s) => esc(s.head)).join(' &amp; ')}</p>
+        <h2 class="display chapter__name">${cv.map((s) => esc(s.head)).join(' &amp; ')}</h2>
       </div>
       <div class="cv">
         ${cv.map((s) => `
@@ -67,6 +66,20 @@
         </div>`).join('')}
       </div>
     </section>`;
+
+    // a name from the third part of a skill line → a link to that work.
+    // Matches a project slug or title (js/data.js), a Now item title, or "archive".
+    const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const workLink = (raw) => {
+      const k = norm(raw);
+      if (!k) return '';
+      const p = [...(window.PROJECTS || []), ...(window.OTHER || [])].find((q) => norm(q.slug) === k || norm(q.title) === k);
+      if (p) return `<a class="u-link" href="project.html?p=${p.slug}" data-label="${esc(p.title)}">${esc(p.title)}</a>`;
+      if (k === 'archive') return `<a class="u-link" href="others.html#archive" data-label="${esc(Site.t('archiveTitle'))}">${esc(Site.t('archiveTitle'))}</a>`;
+      const w = (window.WIP || []).find((q) => norm(q.title) === k);
+      if (w) return `<a class="u-link" href="wip.html#now-${w.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}" data-label="${Site.t('wipTitle')}">${esc(w.title)} <em>(in progress)</em></a>`;
+      return '';
+    };
 
     // chapters
     let n = 0;
@@ -85,8 +98,8 @@
         if (s.isCv) return cvHtml(n);
         const head = `
       <div class="chapter__head">
-        <div class="display chapter__num"><span data-split>${pad(n)}</span></div>
-        <p class="mono">${esc(s.head)}${s.head.toLowerCase() === 'tone of voice' ? '<br>(hover the words)' : ''}</p>
+        <h2 class="display chapter__name">${esc(s.head)}</h2>
+        ${s.head.toLowerCase() === 'tone of voice' ? '<p class="mono">(hover the words)</p>' : ''}
       </div>`;
         if (s.head.toLowerCase() === 'tone of voice') {
           const words = s.body.split(/[,\n]/).map((w) => w.trim()).filter(Boolean);
@@ -101,16 +114,21 @@
     <section class="chapter" data-header="light">${head}
       <div>
       ${intro ? `<p class="chapter__intro" data-reveal="fade">${esc(intro)}</p>` : ''}
-      <div class="rows" data-reveal="stagger">
+      <ul class="skills" data-reveal="stagger">
         ${items(s.body).map((it) => {
-          // "… *" at the end = highlighted skill, with a button to the work-in-progress page
+          // "Big | small | where": the third part lists the work it shows up in
           const hot = /\s\*$/.test(it);
-          const [big, small = ''] = it.replace(/\s\*$/, '').split('|').map((x) => x.trim());
-          return hot
-            ? `<div class="rows__item rows__item--hot"><span class="display rows__big" data-split>${esc(big)}</span><a class="pill mono rows__btn" href="wip.html" data-label="${Site.t('wipTitle')}">${esc(small)}, ${Site.t('wipButton')} <span>→</span></a></div>`
-            : `<div class="rows__item"><span class="display rows__big" data-split>${esc(big)}</span><span class="mono">${esc(small)}</span></div>`;
+          const [big, small = '', where = ''] = it.replace(/\s\*$/, '').split('|').map((x) => x.trim());
+          let links = where.split(',').map(workLink).filter(Boolean);
+          // "*" without named work: point to the Now page in general
+          if (!links.length && hot) links = [`<a class="u-link" href="wip.html" data-label="${Site.t('wipTitle')}">${esc(Site.t('wipTitle'))}</a>`];
+          return `<li class="skill">
+            <span class="skill__name">${esc(big)}</span>
+            <span class="skill__what mono">${esc(small)}</span>
+            ${links.length ? `<span class="skill__work mono"><span class="skill__seen">Seen in</span> ${links.join('<i>, </i>')}</span>` : ''}
+          </li>`;
         }).join('\n        ')}
-      </div>
+      </ul>
       </div>
     </section>`;
       }).join('\n');

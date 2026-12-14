@@ -4,8 +4,12 @@
 
 (() => {
   const { $, $$, stretchy } = Site;
-  const P = Site.projects;
+  const TOP = Site.projects;
+  const OTHER = window.OTHER || [];
   const slug = new URLSearchParams(location.search).get('p');
+  // a top-five project moves through the top five; an other project through the other projects
+  const isOther = !TOP.some((q) => q.slug === slug) && OTHER.some((q) => q.slug === slug);
+  const P = isOther ? OTHER : TOP;
   const i = P.findIndex((p) => p.slug === slug);
   if (i < 0) return location.replace('index.html#works');
 
@@ -58,7 +62,7 @@
     .map((x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, ' '));
 
   Site.wait(loadContent().then(() => {
-  const next = P[(i + 1) % P.length];
+  const next = P.length > 1 ? P[(i + 1) % P.length] : TOP[0];
   const pad = (n) => String(n).padStart(2, '0');
   const isLight = (hex) => {
     const n = parseInt(hex.replace('#', ''), 16);
@@ -82,14 +86,14 @@
   };
 
   // hero
-  $('.project-hero__kicker').textContent = `(${pad(i + 1)}/${pad(P.length)}) ${p.context}`;
+  $('.project-hero__kicker').textContent = p.context;
   $('.project-hero__title').innerHTML = p.lines
     .map((l) => `<span class="line"><span class="line__in" data-split>${l}</span></span>`).join('');
   $('.project-hero .page-hero__row').innerHTML = `
-    <span>(Year)<br>${p.year}</span>
-    <span>(Discipline)<br>${p.tags.join(', ')}</span>
-    <span>(Role)<br>${p.role}</span>
-    <span>(Context)<br>${p.context}</span>`;
+    <span class="fact"><span class="fact__k">Year</span><span class="fact__v">${p.year}</span></span>
+    <span class="fact"><span class="fact__k">Discipline</span><span class="fact__v">${p.tags.join(', ')}</span></span>
+    <span class="fact"><span class="fact__k">Role</span><span class="fact__v">${p.role}</span></span>
+    <span class="fact"><span class="fact__k">Context</span><span class="fact__v">${p.context}</span></span>`;
 
   // cover + intro
   // Projects with a live preview (HTML fold or video clip) open on it full-screen, like the real site.
@@ -153,6 +157,7 @@
     const cover = $('.project-cover__frame img');
     cover.src = p.cover;
     cover.alt = `${p.title}, cover`;
+    if (p.outline) cover.parentElement.classList.add('is-outlined');
   }
   $('.project-intro__lead').innerHTML = paras(p.intro).join('<br><br>');
   // one <p> per paragraph; the original (empty) element stays as the first one
@@ -245,11 +250,23 @@
   // end result showcase: captioned rows of final screens (phone screens share one aspect ratio)
   if (p.showcase) {
     $('.gallery').insertAdjacentHTML('beforebegin', `
-      <section class="showcase">
-        ${p.showcase.map((r) => `
+      <section class="showcase${p.outline ? ' showcase--outlined' : ''}">
+        ${p.showcase.map((r) => r.heading ? `
+        <h3 class="showcase__heading">${r.heading}</h3>` : r.prototype ? `
         <div class="showcase__group">
           <p class="mono showcase__label">${r.label}</p>
-          <div class="process__row">${r.imgs.map((it) => {
+          <div class="proto-demo__phone" data-reveal="clip">
+            <iframe src="https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(`${r.prototype}&scaling=scale-down&content-scaling=fixed&hide-ui=1`)}" title="${p.title}, clickable prototype" loading="lazy" allowfullscreen></iframe>
+          </div>
+          <a class="pill mono proto-demo__open" href="${r.prototype}" target="_blank" rel="noopener">Open the prototype <span>↗</span></a>
+        </div>` : r.link ? `
+        <div class="showcase__group">
+          <p class="mono showcase__label">${r.label}</p>
+          <a class="pill mono showcase__link" href="${r.link.href}" target="_blank" rel="noopener">${r.link.text} <span>↗</span></a>
+        </div>` : `
+        <div class="showcase__group">
+          <p class="mono showcase__label">${r.label}</p>
+          <div class="process__row${r.phone ? ' process__row--phones' : ''}">${r.imgs.map((it) => {
             // item: image path, or { video, poster, ar } for a muted looping clip
             if (it && it.video) return `
             <figure class="process__img has-img" data-reveal="clip" data-ar="${it.ar || 0.5625}">
@@ -261,9 +278,13 @@
               <video src="${it.film}" poster="${it.poster || ''}" controls playsinline preload="metadata" aria-label="${p.title}, ${it.title || r.label}"></video>
               ${it.title ? `<figcaption class="mono">${it.title}</figcaption>` : ''}
             </figure>`;
+            if (it && it.scroll) return `
+            <figure class="process__img has-img showcase__scroll" data-reveal="clip"${r.phone ? ' data-ar="0.462"' : ''}>
+              <div class="process__scroll" data-lenis-prevent><img src="${it.src}" alt="${p.title}, ${r.label}" loading="lazy"></div>
+            </figure>`;
             return `
             <figure class="process__img has-img" data-reveal="clip"${r.phone ? ' data-ar="0.462"' : ''}>
-              <img src="${it}" alt="${p.title}, ${r.label}"${r.phone ? ' style="object-position: top"' : ''}>
+              <img src="${it}" alt="${p.title}, ${r.label}"${r.phone ? ' style="object-position: top"' : ''} loading="lazy">
             </figure>`;
           }).join('')}
           </div>
@@ -429,7 +450,8 @@
 
   // closing section: biggest challenge + what I've learned (after the process)
   const closeText = (t) => t ? String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') : `<span class="reflect__todo">${Site.t('todo')}</span>`;
-  $('.next').insertAdjacentHTML('beforebegin', `
+  // hidden when both texts are empty in the .md file
+  if (p.challenge || p.learned) $('.next').insertAdjacentHTML('beforebegin', `
     <section class="reflect">
       <div class="reflect__item">
         <p class="mono">${Site.t('challengeLabel')}</p>
@@ -443,7 +465,7 @@
 
   // page order: end result first (live site, full video, gallery), then the process
   const processEl = $('.process');
-  if (processEl) $('.reflect').before(processEl);
+  if (processEl) ($('.reflect') || $('.next')).before(processEl);
 
   setHeaderThemes();
   // subtitle tag (HTML folds carry their own)
@@ -454,20 +476,20 @@
   if (p.video) hero.dataset.header = 'dark'; // light type on top of the dimmed clip
 
   // quick switcher: fixed bar at the bottom with every project, shown once you scroll past the hero
-  document.body.insertAdjacentHTML('beforeend', `
+  if (!isOther) document.body.insertAdjacentHTML('beforeend', `
     <nav class="switcher" aria-label="${Site.t('switcherLabel')}">
       <a class="switcher__arrow" href="project.html?p=${P[(i - 1 + P.length) % P.length].slug}" data-label="${P[(i - 1 + P.length) % P.length].title}" aria-label="${Site.t('prevProject')}">←</a>
       ${P.map((q, k) => `<a class="switcher__item${k === i ? ' is-active' : ''}" href="project.html?p=${q.slug}" data-label="${q.title}"${k === i ? ' aria-current="page"' : ''}><span class="switcher__num">${pad(k + 1)}</span><span class="switcher__name">${q.title}</span></a>`).join('')}
       <a class="switcher__arrow" href="project.html?p=${P[(i + 1) % P.length].slug}" data-label="${P[(i + 1) % P.length].title}" aria-label="${Site.t('nextProject')}">→</a>
     </nav>`);
-  Site.onInit(() => ScrollTrigger.create({
+  if (!isOther) Site.onInit(() => ScrollTrigger.create({
     start: () => innerHeight * 0.6,
     onToggle: (self) => $('.switcher').classList.toggle('is-shown', self.isActive),
   }));
 
   // previous project: a quieter link just before the big "next project" block
   const prev = P[(i - 1 + P.length) % P.length];
-  $('.next').insertAdjacentHTML('beforebegin', `
+  if (P.length > 1) $('.next').insertAdjacentHTML('beforebegin', `
     <a class="prev" href="project.html?p=${prev.slug}" data-label="${prev.title}" data-cursor="${Site.t('prevCursor')}">
       <span class="mono">${Site.t('prevProject')}</span>
       <span class="prev__title"><span class="prev__arrow">←</span> ${prev.title}</span>
@@ -477,15 +499,17 @@
   const nextEl = $('.next');
   nextEl.href = `project.html?p=${next.slug}`;
   nextEl.dataset.label = next.title;
-  nextEl.dataset.header = isLight(next.ink) ? 'dark' : 'light';
-  nextEl.style.setProperty('--n-bg', next.color);
-  nextEl.style.setProperty('--n-fg', next.ink);
+  // same colours as the page it sits on, so the page doesn't flip colour before the footer
+  nextEl.dataset.header = isLight(p.ink) ? 'dark' : 'light';
   const nextTitle = $('.next__title .line__in');
   nextTitle.textContent = next.title;
   nextTitle.dataset.split = '';
   $('.next__title').dataset.fit = '0.88'; // room for the letters to swell (stretchy) without being cut off
+  $('.next__title').dataset.fitVh = '0.13'; // capped so it stays a link, not a second hero
 
   Site.onInit(() => {
+    // header backing when its text is light: the project colour on dark projects, near-black over video on light ones
+    document.body.style.setProperty('--hdr-dark', isLight(p.ink) ? p.color : '#141414');
     if (!fold) stretchy($('.project-hero__title'), { listen: hero, radius: 0.2 });
     stretchy($('.next__title'), { listen: nextEl, radius: 0.2 });
     Site.fitAll();

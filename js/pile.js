@@ -121,7 +121,7 @@ export async function createPile(canvas, { screens = [], onHover = () => {}, onC
   [...Object.values(metal), ...Object.values(fronts)].forEach((m) => { m.envMap = room; });
 
   // a screen's text, drawn with the site's display font
-  await document.fonts.load('800 100px Archivo').catch(() => {});
+  await document.fonts.load('700 100px owners-xnarrow').catch(() => {});
   await document.fonts.ready;
   const textTexture = (lines, tone) => {
     const cv = document.createElement('canvas');
@@ -135,7 +135,7 @@ export async function createPile(canvas, { screens = [], onHover = () => {}, onC
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     let size = 150;
-    const font = () => `800 extra-condensed ${size}px Archivo, "Arial Narrow", sans-serif`; // the site's narrow display cut
+    const font = () => `700 ${size}px owners-xnarrow, "Arial Narrow", sans-serif`; // the site's narrow display cut
     g.font = font();
     while (size > 40 && (Math.max(...lines.map((l) => g.measureText(l.toUpperCase()).width)) > 520 || lines.length * size * 0.9 > 360)) { size -= 4; g.font = font(); }
     lines.forEach((l, k) => g.fillText(l.toUpperCase(), 320, 240 + (k - (lines.length - 1) / 2) * size * 0.92));

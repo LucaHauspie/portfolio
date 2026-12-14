@@ -12,9 +12,9 @@
   const card = (a, i) => `
     <button class="cell" type="button" data-i="${i}" data-cursor="View">
       <span class="cell__img"><img src="assets/archive/thumbs/${a.file}" alt="${esc(a.title)}" loading="lazy"></span>
-      <span class="cell__label"><span>/ ${pad(i + 1)}</span><span class="cell__title">${esc(a.title)}</span></span>
+      <span class="cell__label"><span class="cell__title">${esc(a.title)}</span></span>
     </button>`;
-  const grid = $('.archive-grid');
+  const grid = $('.archive-posters') || $('.archive-grid');
   const layout = () => {
     grid.innerHTML = A.map(card).join('');
     grid.querySelectorAll('.cell').forEach((b) => b.addEventListener('click', () => open(+b.dataset.i)));
@@ -30,7 +30,7 @@
     const a = A[current];
     img.src = `assets/archive/${a.file}`;
     img.alt = a.title;
-    cap.textContent = `(${pad(current + 1)}/${pad(A.length)}) ${a.title}${a.note ? `, ${a.note}` : ''}`;
+    cap.textContent = `${a.title}${a.note ? `, ${a.note}` : ''}`;
   };
   const open = (i) => {
     show(i);

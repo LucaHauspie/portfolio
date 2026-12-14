@@ -8,12 +8,10 @@
   <meta property="og:title" content="Luca Hauspie | Selected works">
   <meta property="og:description" content="Digital designer and creative developer from Belgium. Motion, web, branding and interactive media.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
+  <link rel="stylesheet" href="https://use.typekit.net/ooc3ilc.css">
   <link rel="stylesheet" href="css/style.css">
-  <!-- Three.js for the pile of TVs (loaded as a module by js/home.js) -->
+  <!-- Three.js for the 3D logo in the hero (loaded as a module by js/home.js) -->
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>setTimeout(function(){if(!window.__siteBooted){var t=document.querySelector('.transition');t&&t.remove();}},5000);</script>
 </head>
@@ -24,21 +22,13 @@
   <script>try{var l=sessionStorage.getItem('lh-label');if(l){var e=document.querySelector('.transition__label');e.textContent=l;e.style.opacity=1;}}catch(_){}</script>
 
   <main>
-    <!-- HERO: a pile of old TVs (js/pile.js). Hover a TV: a bigger screen pops up next to it with the preview -->
-    <section class="hero hero--pile" data-header="light">
-      <canvas class="pile" aria-hidden="true"></canvas>
-      <h1 class="sr-only">Luca Hauspie, digital designer and creative developer</h1>
-      <svg class="pile-line" aria-hidden="true"><line></line><circle r="3"></circle></svg>
-      <div class="pile-pop" aria-hidden="true">
-        <div class="pile-pop__screen"></div>
-        <div class="pile-pop__caption">
-          <span class="pile-pop__num mono"></span>
-          <span class="pile-pop__text"><span class="pile-pop__title"></span><span class="pile-pop__sub"></span></span>
-          <span class="pile-pop__meta mono"></span>
-        </div>
+    <!-- HERO: the 3D logo (js/logo3d.js), with the five projects along the bottom (js/home.js) -->
+    <section class="hero hero--basic" data-header="light">
+      <div class="hero__stage">
+        <canvas class="hero__3d" aria-hidden="true"></canvas>
+        <h1 class="display hero__title" data-fit="0.92" data-fit-max-h=".hero__stage"><span class="sr-only">Luca Hauspie, digital designer and creative developer</span></h1>
       </div>
-      <div class="pile-tags mono" aria-hidden="true"></div>
-      <nav class="pile-list mono" aria-label="Projects"></nav>
+      <nav class="hero__strip mono" aria-label="Projects"></nav>
     </section>
 
     <!-- WORKS — list / grid toggle -->
@@ -47,19 +37,11 @@
         <h2 class="display works__title">
           <span class="line"><span class="line__in" data-split data-t="worksTitle"></span></span>
         </h2>
-        <div class="works__side mono">
-          <div class="toggle" role="group" aria-label="Layout">
-            <span class="toggle__pill"></span>
-            <button type="button" data-mode="list" aria-pressed="true">List</button>
-            <button type="button" data-mode="grid" aria-pressed="false">Grid</button>
-          </div>
-        </div>
       </div>
-      <div class="works__list"></div>
+      <div class="works__cards"></div>
     </section>
   </main>
 
-  <div class="work-preview screen" aria-hidden="true"><div class="work-preview__inner"></div></div>
 
   <div data-footer></div>
 
@@ -68,7 +50,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
   <script src="js/data.js" defer></script>
-  <script src="js/audio.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/home.js" defer></script>
 </body>

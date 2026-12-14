@@ -6,7 +6,6 @@
   const { $ } = Site;
   const W = window.WIP || [];
   const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const pad = (n) => String(n).padStart(2, '0');
 
   const load = async () => {
     let md = '';
@@ -22,27 +21,11 @@
     });
     const paras = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');
 
-    // status icon: three small blocks, two filled while it's being made, all empty before it starts
-    const meter = (w) => {
-      const n = w.soon ? 0 : 2;
-      return `<svg class="ico ico--meter" viewBox="0 0 17 7" aria-hidden="true">${[0, 1, 2].map((k) =>
-        `<rect x="${k * 6 + 0.5}" y="0.5" width="4" height="6" ${k < n ? 'fill="currentColor"' : 'fill="none"'} stroke="currentColor"/>`).join('')}</svg>`;
-    };
+    // status icon: a traffic cone, filled while it is being made, outline before it starts
+    const meter = (w) => Site.icons.cone(!w.soon);
     const slug = (w) => `now-${w.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-    // index under the title: everything on one hairline table, each line jumps to its item
-    $('.wip-hero').insertAdjacentHTML('beforeend', `
-      <ol class="wip-index" data-reveal="stagger">
-        ${W.map((w, i) => `
-        <li><a class="wip-index__row" href="#${slug(w)}">
-          <span class="wip-index__num">${pad(i + 1)}</span>
-          <span class="wip-index__title">${esc(w.title)}</span>
-          <span class="wip-index__kind">${esc(w.kind)}</span>
-          <span class="wip-index__status">${meter(w)}${esc(w.status || Site.t('wipStatus'))}</span>
-        </a></li>`).join('')}
-      </ol>`);
-
-    // what each item shows on the left
+    // what each card shows on top
     const media = (w) => {
       if (w.feature === 'aerata') return `
         <div class="aerata" role="img" aria-label="AERATA, the design: a breathing sun between two rising arms">
@@ -63,36 +46,25 @@
           <p class="wip-soon__count mono" data-countdown="${esc(w.starts || '')}"></p>
         </div>`;
       return `
-        <div class="screen vhs-screen">
-          <div class="vhs-screen__in">
-            ${w.video
-              ? `<video src="${w.video}" poster="${w.poster || ''}" muted loop autoplay playsinline aria-label="${esc(w.title)}"></video>`
-              : `<img src="${w.img}" alt="${esc(w.title)}" loading="lazy">`}
-            <span class="vhs-screen__noise"></span><span class="vhs-screen__track"></span>
-            <span class="vhs-screen__osd vhs-screen__osd--play">▶ Play</span>
-            <span class="vhs-screen__osd vhs-screen__osd--sp">SP</span>
-            <span class="vhs-screen__osd vhs-screen__osd--time">0:00:00</span>
-          </div>
+        <div class="wip-pic">
+          ${w.video
+            ? `<video src="${w.video}" poster="${w.poster || ''}" muted loop autoplay playsinline aria-label="${esc(w.title)}"></video>`
+            : `<img src="${w.img}" alt="${esc(w.title)}" loading="lazy">`}
         </div>`;
     };
 
-    // every item the same: a title row in hairline cells, the picture large on the left, the text on the right
-    $('.wip-list').innerHTML = W.map((w, i) => `
-      <article class="wip-entry${w.feature ? ' wip-entry--feature' : ''}" id="${slug(w)}">
-        <header class="wip-entry__head">
-          <span class="wip-entry__num mono">${pad(i + 1)}</span>
-          <h2 class="wip-entry__title">${esc(w.title)}</h2>
-          <span class="wip-entry__kind mono">${esc(w.kind)}</span>
-          <span class="wip-entry__status mono">${meter(w)}${esc(w.status || Site.t('wipStatus'))}</span>
+    // every item as a card, two by two: the picture (or countdown), then title + status, kind, text and tags
+    $('.wip-list').innerHTML = `<div class="now-grid" data-reveal="stagger">${W.map((w) => `
+      <article class="now-card" id="${slug(w)}">
+        <div class="now-card__media">${media(w)}</div>
+        <header class="now-card__head">
+          <h2 class="now-card__title">${esc(w.title)}</h2>
+          <span class="now-card__status mono">${meter(w)}${esc(w.status || Site.t('wipStatus'))}</span>
         </header>
-        <div class="wip-entry__body">
-          <div class="wip-entry__media" data-reveal="clip">${media(w)}</div>
-          <div class="wip-entry__side">
-            <div class="wip-entry__text" data-reveal="fade">${paras(sections[w.title.toLowerCase()])}</div>
-            <ul class="wip-entry__tags mono">${(w.tags || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-          </div>
-        </div>
-      </article>`).join('');
+        <p class="now-card__kind mono">${esc(w.kind)}</p>
+        <div class="now-card__text">${paras(sections[w.title.toLowerCase()])}</div>
+        <ul class="now-card__tags mono">${(w.tags || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </article>`).join('')}</div>`;
 
     // countdown: "in 48 days"
     document.querySelectorAll('[data-countdown]').forEach((el) => {
@@ -103,28 +75,5 @@
     });
   };
 
-  // the clips play like a VHS tape: a running counter, and the screen tilts towards the pointer in 3D
-  const vhs = () => {
-    const t0 = performance.now();
-    const fmt = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
-    const screens = [...document.querySelectorAll('.vhs-screen')];
-    gsap.ticker.add(() => screens.forEach((sc) => {
-      const v = sc.querySelector('video');
-      sc.querySelector('.vhs-screen__osd--time').textContent = fmt(v ? v.currentTime : (performance.now() - t0) / 1000);
-    }));
-    if (Site.reduce || Site.touch) return;
-    screens.forEach((sc) => {
-      const inner = sc.querySelector('.vhs-screen__in');
-      const rx = gsap.quickTo(inner, 'rotationX', { duration: 0.8, ease: 'power3' });
-      const ry = gsap.quickTo(inner, 'rotationY', { duration: 0.8, ease: 'power3' });
-      sc.addEventListener('pointermove', (e) => {
-        const r = sc.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - 0.5) * 10);
-        rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
-      });
-      sc.addEventListener('pointerleave', () => { rx(0); ry(0); });
-    });
-  };
-
-  Site.wait(load().then(vhs));
+  Site.wait(load());
 })();
