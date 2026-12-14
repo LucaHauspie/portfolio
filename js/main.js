@@ -242,7 +242,7 @@
       <nav class="header__nav" aria-label="Main">${links}</nav>
       <div class="header__end">
         <a class="header__cta${path === 'contact.html' ? ' is-active' : ''}" href="contact.html" data-label="Contact">Contact</a>
-        <button class="header__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        <button class="header__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="header__bars" aria-hidden="true"><i></i><i></i></span><span class="sr-only">Menu</span></button>
       </div>`;
     // phone menu
     const menu = document.createElement('div');
@@ -260,7 +260,7 @@
     const toggle = (open) => {
       document.documentElement.classList.toggle('menu-open', open);
       btn.setAttribute('aria-expanded', open);
-      btn.textContent = open ? 'Close' : 'Menu';
+      $('.sr-only', btn).textContent = open ? 'Close' : 'Menu';
       menu.setAttribute('aria-hidden', !open);
       if (open) {
         lenis && lenis.stop();

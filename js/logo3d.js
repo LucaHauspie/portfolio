@@ -111,7 +111,7 @@ export async function createLogo(canvas, { reduce = false } = {}) {
   const corners = [];
   [box.min.x, box.max.x].forEach((x) => [box.min.y, box.max.y].forEach((y) => [box.min.z, box.max.z].forEach((z) =>
     corners.push(new THREE.Vector3(x, y, z).sub(center)))));
-  const FILL = 0.9;
+  const fill = () => (innerWidth < 720 ? 1 : 0.9); // phones: the logo runs edge to edge
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -124,7 +124,7 @@ export async function createLogo(canvas, { reduce = false } = {}) {
     camera.updateMatrixWorld();
     let mx = 0, my = 0;
     corners.forEach((c) => { const p = c.clone().project(camera); mx = Math.max(mx, Math.abs(p.x)); my = Math.max(my, Math.abs(p.y)); });
-    const k = Math.max(mx, my) / FILL;
+    const k = Math.max(mx, my) / fill();
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(15)) * k));
     camera.updateProjectionMatrix();
     render();

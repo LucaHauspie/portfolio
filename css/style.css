@@ -3175,9 +3175,53 @@ body.project .foot__title {
 .now-card__tags li { margin-right: 0.4em; }
 @media (max-width: 700px) {
   /* home: less empty paper above and below the logo */
-  .hero { height: 74svh; min-height: 520px; }
   /* a still hero (landscape image) shows whole on a phone instead of being cropped */
   .project-hero--live:has(> img.project-hero__live) { height: auto !important; min-height: 0 !important; padding: 66px 0 0 !important; display: block !important; }
   .project-hero--live > img.project-hero__live { position: static; height: auto; display: block; }
   .fact__v { font-size: 16px; }
 }
+/* home previews on a phone: bigger frames in a row you swipe through */
+@media (max-width: 720px) {
+  .hero--basic .hero__strip {
+    display: grid;
+    grid-template-columns: none !important;
+    grid-auto-flow: column;
+    grid-auto-columns: 34vw;
+    justify-content: start;
+    gap: 12px;
+    overflow-x: auto;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 4px;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hero--basic .hero__strip::-webkit-scrollbar { display: none; }
+  .hero--basic .thumb { scroll-snap-align: start; }
+  .hero--basic .thumb__img { max-height: none; }
+  .hero--basic .thumb__label { font-size: 12px; }
+}
+/* phone: the logo canvas ignores the side gutters so the logo is the biggest thing on screen */
+@media (max-width: 720px) { .hero__3d { left: calc(var(--gutter) * -1); right: auto; width: calc(100% + var(--gutter) * 2); } }
+
+/* phone home: the fold fills the screen, the logo sits in the middle with room above the previews */
+@media (max-width: 720px) {
+  .hero { height: 100svh; min-height: 560px; }
+  .hero--basic .hero__strip { margin-top: 32px; }
+  .hero--basic .thumb__label { font-size: 10px; margin-top: 6px; }
+}
+/* menu button: blue square with two yellow bars that cross into an X when open */
+.header .header__menu {
+  width: 46px; height: 46px; padding: 0 !important;
+  display: none; place-items: center;
+  background: var(--hz-blue) !important; color: var(--hz-yellow) !important;
+  border: 0 !important;
+}
+@media (max-width: 820px) { .header .header__menu { display: grid; } }
+.header__bars { position: relative; width: 20px; height: 10px; display: block; }
+.header__bars i { position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1), top 0.4s cubic-bezier(0.7, 0, 0.2, 1); }
+.header__bars i:first-child { top: 0; }
+.header__bars i:last-child { top: 8px; }
+.menu-open .header__bars i:first-child { top: 4px; transform: rotate(45deg); }
+.menu-open .header__bars i:last-child { top: 4px; transform: rotate(-45deg); }
