@@ -192,8 +192,10 @@
         root.setProperty('--band-top', `${safe.top}px`);
         root.setProperty('--band-bottom', `${safe.bottom}px`);
         const availH = innerHeight - safe.top - safe.bottom;
-        // in a band: a little smaller, so the type and the tag stay clear of the parent's UI
-        stage.style.setProperty('--s', Math.min(innerWidth / w, availH / h) * (band ? 0.9 : 0.96));
+        // in a band, fit what's actually drawn (letters + tag: y 132–639 of the wide artboard, plus a margin),
+        // not the artboard's empty edges, so the type stays big and still clears the parent's UI
+        const drawnH = band && !isTall ? 547 : h;
+        stage.style.setProperty('--s', Math.min((innerWidth / w) * 0.96, availH / drawnH));
         // embedded on the portfolio home without a band: sit a little higher, clear of the project strip
         [wide, tall].forEach((st) => st.style.setProperty('--lift', params.has('embed') && !band ? '4vh' : '0px'));
       };
