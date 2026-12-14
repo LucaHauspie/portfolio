@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- black tile with a heavy "L" -->
-  <rect width="64" height="64" rx="14" fill="#0e0e0e"/>
-  <path d="M19 11h12v31h16v11H19z" fill="#f2efe9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- the radiation sign from the 3D logo: yellow disc, blue trefoil -->
+  <circle cx="12" cy="12" r="11.5" fill="#f0ff2e" stroke="#1a28ff" stroke-width="1"/>
+  <path d="M13.8 15.12L17.3 21.18A10.6 10.6 0 0 1 6.7 21.18L10.2 15.12A3.6 3.6 0 0 0 13.8 15.12ZM8.4 12.0L1.4 12.0A10.6 10.6 0 0 1 6.7 2.82L10.2 8.88A3.6 3.6 0 0 0 8.4 12.0ZM13.8 8.88L17.3 2.82A10.6 10.6 0 0 1 22.6 12.0L15.6 12.0A3.6 3.6 0 0 0 13.8 8.88Z" fill="#1a28ff" transform="translate(12 12) scale(0.82) translate(-12 -12)"/>
+  <circle cx="12" cy="12" r="1.7" fill="#1a28ff"/>
 </svg>
