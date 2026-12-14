@@ -2,7 +2,7 @@
    LOGO 3D — the "LUCA" scene from Blender (assets/hero/luca.glb) in the home hero.
    Exported from TwoJeys_Source/portfolio.blend (meshes only). The two gradient materials
    are node setups in Blender, so they're rebuilt here with the same ramp values.
-   Hover a piece (the word, the sign, the cone, the barrier) and it moves a little.
+   Hover a piece (the word, the radiation sign, the cone, the barrier, the stop sign) and it moves a little.
    ========================================================================= */
 
 import * as THREE from 'three';
@@ -24,6 +24,12 @@ const GRADIENTS = {
     vec3 red = ${lin(0.888, 0.089, 0.011)};
     vec3 white = ${lin(0.913, 0.913, 0.888)};
     diffuseColor.rgb = t < 0.22 ? red : t < 0.36 ? white : t < 0.55 ? red : t < 0.68 ? white : red;`,
+  // Stop_Sign_Border: octagon distance on Object X/Z, constant ramp red / white ring / red edge
+  stop: `
+    vec2 q = abs(vObj.xy);
+    float d = max(max(q.x, q.y), (q.x + q.y) * 0.7071);
+    vec3 red = ${lin(0.658, 0.014, 0.023)};
+    diffuseColor.rgb = d < 0.896 ? red : d < 0.964 ? vec3(1.0) : red;`,
 };
 function gradient(mat, code) {
   mat.onBeforeCompile = (sh) => {
@@ -38,12 +44,26 @@ function gradient(mat, code) {
   mat.needsUpdate = true;
 }
 
+// the Blender materials, rebuilt for three (shared with js/props3d.js)
+export function prepMaterials(model) {
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (/LUCA_Yellow_Gradient/.test(m.name)) gradient(m, GRADIENTS.luca);
+    else if (/Cone_Stripes/.test(m.name)) { m.metalness = 0.05; m.roughness = 0.75; gradient(m, GRADIENTS.cone); } // matte plastic, like the rest
+    else if (/Stop_Sign_Border/.test(m.name)) { m.roughness = 0.4; gradient(m, GRADIENTS.stop); }
+    else if (!m.name || m.name === 'Material.012') { o.material = m.clone(); o.material.color.set(0xffffff); } // sign text: white (one half has no material in Blender)
+    else if (/SVGMat/.test(m.name)) { m.color.set(0x000000); m.roughness = 0.6; } // Diffuse BSDF in Blender, black
+  });
+}
+
 // which meshes move together (three strips the dots from Blender names: "Cube.003" → "Cube003")
 const PIECES = [
   { key: 'word', match: /^Curve(001|005)?$/, amp: 0.06, lift: 0.14 },
   { key: 'sign', match: /^(Cylinder(001)?|Curve006)$/, amp: 1.4, lift: 0.1, spin: true },
   { key: 'cone', match: /^(Cone|Cube|Torus001)$/, amp: 0.35, lift: 0.2 },
-  { key: 'barrier', match: /^Cube00[3-8]$/, amp: 0.14, lift: 0.18 },
+  { key: 'barrier', match: /^(Cube00[3-8]|Cylinder00[2-6])$/, amp: 0.14, lift: 0.18 },
+  { key: 'stop', match: /^(Cube001|Cylinder007|Text(001)?)$/, amp: 0.12, lift: 0.14 },
 ];
 
 export async function createLogo(canvas, { reduce = false } = {}) {
@@ -65,13 +85,7 @@ export async function createLogo(canvas, { reduce = false } = {}) {
   const gltf = await new GLTFLoader().loadAsync(new URL('../assets/hero/luca.glb', import.meta.url).href);
   const model = gltf.scene;
 
-  model.traverse((o) => {
-    if (!o.isMesh) return;
-    const m = o.material;
-    if (/LUCA_Yellow_Gradient/.test(m.name)) gradient(m, GRADIENTS.luca);
-    else if (/Cone_Stripes/.test(m.name)) gradient(m, GRADIENTS.cone);
-    else if (/SVGMat/.test(m.name)) { m.color.set(0x000000); m.roughness = 0.6; } // Diffuse BSDF in Blender, black
-  });
+  prepMaterials(model);
 
   // centre the model on the origin
   const box = new THREE.Box3().setFromObject(model);
@@ -81,6 +95,19 @@ export async function createLogo(canvas, { reduce = false } = {}) {
   root.add(model);
   scene.add(root);
   root.updateMatrixWorld(true);
+  // a sample of the model's vertices (world space), used to frame the camera on what is actually drawn
+  const pts = [], wordPts = [];
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pos.count / 400));
+    const isWord = o.name === "Curve005"; // the yellow LUCA letters
+    for (let i = 0; i < pos.count; i += step) {
+      const p = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      pts.push(p);
+      if (isWord) wordPts.push(p);
+    }
+  });
 
   // one pivot per piece, at the piece's own centre, so it moves around itself
   const pieces = PIECES.map((def) => {
@@ -105,13 +132,10 @@ export async function createLogo(canvas, { reduce = false } = {}) {
 
   // camera: from the front like Camera.001 in the .blend, framed so the model fills the canvas
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  const dir = new THREE.Vector3(0.16, 0.08, 1).normalize(); // a little from the right and above
+  const dir = new THREE.Vector3(0, -0.09, 1).normalize(); // straight on, a touch from below
   const size = box.getSize(new THREE.Vector3());
   const dist = size.length() * 2.2;
-  const corners = [];
-  [box.min.x, box.max.x].forEach((x) => [box.min.y, box.max.y].forEach((y) => [box.min.z, box.max.z].forEach((z) =>
-    corners.push(new THREE.Vector3(x, y, z).sub(center)))));
-  const fill = () => (innerWidth < 720 ? 1 : 0.9); // phones: the logo runs edge to edge
+  const fill = () => (innerWidth < 720 ? 0.92 : 0.78); // share of the canvas the logo fills (phones: nearly edge to edge)
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -122,11 +146,27 @@ export async function createLogo(canvas, { reduce = false } = {}) {
     camera.fov = 30;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    let mx = 0, my = 0;
-    corners.forEach((c) => { const p = c.clone().project(camera); mx = Math.max(mx, Math.abs(p.x)); my = Math.max(my, Math.abs(p.y)); });
-    const k = Math.max(mx, my) / fill();
+    camera.clearViewOffset();
+    // frame on the real geometry (not the bounding box), so what you see is centred and fills the canvas
+    const bounds = (list = pts) => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      const v = new THREE.Vector3();
+      list.forEach((p) => { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); });
+      return { x0, x1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hw: (x1 - x0) / 2, hh: (y1 - y0) / 2 };
+    };
+    // centred on the word LUCA (the props stick out further on the right), wide enough that everything still fits
+    const frame = () => {
+      const all = bounds(), word = bounds(wordPts.length ? wordPts : pts);
+      // the foot of the L sits behind the cone, so centre on the visible part: a touch right of the letters' middle
+      const cx = word.cx + word.hw * 0.08;
+      return { cx, cy: all.cy, hw: Math.max(cx - all.x0, all.x1 - cx), hh: all.hh };
+    };
+    const b0 = frame();
+    const k = Math.max(b0.hw, b0.hh) / fill();
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(15)) * k));
     camera.updateProjectionMatrix();
+    const b1 = frame();
+    camera.setViewOffset(w, h, (b1.cx * w) / 2, (-b1.cy * h) / 2, w, h);
     render();
   }
 

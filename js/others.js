@@ -7,11 +7,16 @@
   const { $ } = Site;
   const O = window.OTHER || [];
   const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const pad = (n) => String(n).padStart(2, '0');
 
-  $('.others-grid').innerHTML = O.map((o, i) => `
-    <a class="cell" href="project.html?p=${o.slug}" data-label="${esc(o.title)}" data-cursor="View case">
-      <span class="cell__img"><img src="${o.cover}" alt="${esc(o.title)}" loading="lazy"></span>
-      <span class="cell__label"><span class="cell__title">${esc(o.title)}</span><span class="cell__meta">${esc(o.tags.join(', '))}</span></span>
+  // same cards as Work on the home page (blue/yellow tape instead of yellow/blue)
+  const grid = $('.others-cards');
+  grid.innerHTML = O.map((o) => `
+    <a class="card" href="project.html?p=${o.slug}" data-label="${esc(o.title)}" data-cursor="${Site.t('viewCase')}">
+      <span class="card__media"><img src="${o.cover}" alt="${esc(o.title)}, cover" loading="lazy"></span>
+      <span class="card__text">
+        <h3 class="card__title display">${esc(o.title)}</h3>
+        <span class="card__meta mono"><span>${esc(o.tags.join(', '))}</span><span>${esc(o.year)} <span class="card__arrow">→</span></span></span>
+      </span>
     </a>`).join('');
+  grid.dataset.reveal = 'stagger';
 })();

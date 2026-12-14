@@ -18,8 +18,8 @@
 
 ## Hero
 
-- Based in: Belgium
-- Studying at: Howest
+- Based in: De Panne/Kortrijk, Belgium
+- Studying at: Digital Design & Development - Howest
 
 ## Intro
 
@@ -43,7 +43,8 @@ I’ve always been drawn to things that feel young and full of energy. Think of 
 - Illustrator | Vector
 - After Effects | Motion | Juke Snowboards
 - MadMapper | Projection mapping | Myst
-- Blender | 3D | TWOJEYS *
+- Blender | 3D | TWOJEYS
+- TouchDesigner | Real-time visuals | AERATA
 
 ## Code
 
@@ -69,15 +70,15 @@ I’ve always been drawn to things that feel young and full of energy. Think of 
 
 ## Next
 
-Getting closer to the music industry has always been a dream of mine. Next, I want to learn TouchDesigner and Resolume and make visuals that move with the music, live.
+Getting closer to the music industry has always been a dream of mine. Next, I want to go deeper into TouchDesigner, which I already use in AERATA, learn Resolume and make visuals that move with the music, live.
 
 - Resolume | To learn, Jan 2027 | Live visuals
-- TouchDesigner | To learn, Jan 2027 | Live visuals
+- TouchDesigner | Going deeper, Jan 2027 | Live visuals
 - Live visuals | For shows & concerts | Live visuals
 
 ## My take on AI
 
-There are a lot of things I dont like about AI. It's generic, has no personality and is terrible for the environment. However, It's a world we live in and I would be lying if I said I was able to create all of my work without using any AI. 
+There are a lot of things I dont like about AI. It's generic, has no personality and is terrible for the environment. However, I would be lying if I said I was able to create all of my work without using any AI. 
 
 Design wise, I barely use AI. I use it to find inspiration (mainly concept wise) and UI patterns. Otherwise I haven't really seen any AI-generated design that's good and not extremely curated by a professional designer. 
 

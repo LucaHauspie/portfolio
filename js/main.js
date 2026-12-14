@@ -285,6 +285,18 @@
     cone: (filled = true, cls = '') => `<svg class="ico ico--cone ${cls}" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.3 1.5h3.4L11 12H3z" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-linejoin="round"/><path d="M4.6 5h4.8M3.9 8.4h6.2" stroke="${filled ? 'var(--bg, #fff)' : 'currentColor'}" stroke-width="1.4"/><rect x="1" y="12" width="12" height="1.5" fill="currentColor"/></svg>`,
   };
 
+  // 3D props from the hero scene in empty spots (js/props3d.js), loaded only when one comes near the screen
+  function props3d() {
+    const els = $$('.props3d');
+    if (!els.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      import('./props3d.js').then((m) => m.mountProps(e.target, { reduce })).catch((err) => console.warn('props3d', err));
+    }), { rootMargin: '300px' });
+    els.forEach((el) => io.observe(el));
+  }
+
   function renderFooter() {
     const slot = $('[data-footer]');
     if (!slot) return;
@@ -299,6 +311,7 @@
             <p class="foot__role">${SITE.name}, ${SITE.role.join(' ').toLowerCase()} from ${SITE.location}.</p>
             <a class="foot__email u-link" data-email href="#"></a>
           </div>
+          <div class="props3d props3d--foot" data-props="cone 1 0 0 0.35" aria-hidden="true"></div>
         </div>
         <div class="foot__cols mono">
           <div>
@@ -437,20 +450,23 @@
 
   function leave(href, label) {
     lenis && lenis.stop();
-    window.Music && Music.fadeOut();
     try { sessionStorage.setItem('lh-label', label || ''); } catch (_) {}
     spin.play();
+    // a white screen fills up from the bottom first, then the next page loads under it
     gsap.timeline({ onComplete: () => (location.href = href) })
-      .fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 0)
-      .fromTo(sign, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.6)' }, 0.15)
-      .to({}, { duration: 0.15 });
+      .set(overlay, { opacity: 1 })
+      .fromTo(overlay, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power3.inOut' }, 0)
+      .fromTo(sign, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.6)' }, 0.3)
+      .to({}, { duration: 0.1 });
   }
 
   function enter() {
     try { sessionStorage.removeItem('lh-label'); } catch (_) {}
     return gsap.timeline({ onComplete: () => spin.pause() })
-      .to(sign, { scale: 0.6, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
-      .to(overlay, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 0.15)
+      .to(sign, { scale: 0.6, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)
+      // the white lifts off upwards, the new page (already in its own colours) underneath
+      .fromTo(overlay, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power3.inOut' }, 0.15)
+      .set(overlay, { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' })
       .from('main', { y: 30, duration: 1.2, ease: 'expo.out', clearProps: 'transform' }, 0.2);
   }
 
@@ -478,7 +494,7 @@
 
   // Coming back via the browser's back button restores a cached page — reset overlay.
   addEventListener('pageshow', (e) => {
-    if (e.persisted) { gsap.set(overlay, { opacity: 0 }); spin.pause(); gsap.set(overlayLabel, { opacity: 0 }); lenis && lenis.start(); }
+    if (e.persisted) { gsap.set(overlay, { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' }); spin.pause(); gsap.set(overlayLabel, { opacity: 0 }); lenis && lenis.start(); }
   });
 
   /* ------------------------------------------------------------ preloader */
@@ -593,6 +609,7 @@
     prepareReveals();
     initHooks.forEach((fn) => fn());
     initGlitch();
+    props3d();
     headerTheme(header);
     magnetic();
 
@@ -627,8 +644,12 @@
 
   document.addEventListener('DOMContentLoaded', boot);
 
+  // every .mp4 in assets/ has a smaller .webm (VP9) next to it: use that where the browser plays it
+  const webm = document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably';
+  const vsrc = (url) => (webm && /\.mp4$/.test(url || '') ? url.replace(/\.mp4$/, '.webm') : url);
+
   window.Site = {
-    $, $$, reduce, touch, splitChars, splitWords, fit, fitAll, stretchy, scramble, scrollTo,
+    $, $$, reduce, touch, splitChars, splitWords, fit, fitAll, stretchy, scramble, scrollTo, vsrc,
     get lenis() { return lenis; },
     glitch,
     t,

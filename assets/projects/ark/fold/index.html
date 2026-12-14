@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARK fold</title>
+  <!--
+    ARK start screen, rebuilt from the case site (without its menu button), used as the live hero on the portfolio.
+    Title in Monument Extended, the rest in Arial. "ARK" is scaled to fill the width.
+  -->
+  <style>
+    @font-face { font-family: 'Monument Extended'; src: url('../fonts/MonumentExtended-Black.otf') format('opentype'); font-weight: 900; font-display: block; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      overflow: hidden;
+      color: #533EE3;
+      font-family: Arial, Helvetica, sans-serif;
+      text-transform: uppercase;
+      background:
+        radial-gradient(60vw 45vh at 80% 52%, rgba(255, 196, 222, 0.55), transparent 70%),
+        radial-gradient(40vw 40vh at 4% 4%, rgba(255, 205, 225, 0.6), transparent 70%),
+        radial-gradient(50vw 40vh at 25% 100%, rgba(255, 255, 255, 0.5), transparent 70%),
+        #FFECEC;
+    }
+    .fold { position: relative; height: 100%; padding: max(76px, 8.4vh) 1.6vw 0; }
+    .title {
+      display: inline-block;
+      font-family: 'Monument Extended', 'Arial Black', sans-serif;
+      font-weight: 900;
+      line-height: 0.72;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      font-size: 29vw; /* corrected by fit() so "ARK" spans the width */
+      margin: 0.035em 0 0 -1.6vw;
+    }
+    .q { margin: -1.6vw 0 0 0.4vw; font-size: max(11px, 1.36vw); line-height: 1.55; }
+    .foot {
+      position: absolute; left: 1.9vw; right: 3.5vw; bottom: 17vh;
+      display: flex; justify-content: space-between; gap: 24px;
+      font-size: max(11px, 1.36vw);
+    }
+    /* the curved top of the next section peeks in at the bottom */
+    .arc { position: absolute; left: 18%; width: 64%; bottom: -48.5vw; height: 50vw; border-radius: 50%; background: #533EE3; }
+    @media (max-aspect-ratio: 4/5) {
+      .fold { padding-top: 110px; }
+      .q { font-size: 3.2vw; margin-top: 4vw; }
+      .q br { display: none; }
+      .foot { flex-direction: column; bottom: 16vh; font-size: 3vw; gap: 6px; }
+      .arc { left: 5%; width: 90%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="fold">
+    <h1 class="title">ARK</h1>
+    <p class="q">A system to keep community services (schools, transit and healthcare) <br>operating safely during peaks in riots or civil unrest through <br>adaptive, minimal-disruption safety measures?</p>
+    <div class="foot"><span>Margot Lievens - Luca Hauspie - Britt Wittouck</span><span>Experience Design 4: final assignment</span></div>
+    <div class="arc" aria-hidden="true"></div>
+  </main>
+  <script>
+    // scale "ARK" so its letters run edge to edge (the font's side bearings are included in the measure)
+    const t = document.querySelector('.title');
+    const fit = () => {
+      t.style.fontSize = '100px';
+      const w = t.getBoundingClientRect().width;
+      t.style.fontSize = (100 * (innerWidth * 0.999) / w) + 'px';
+    };
+    document.fonts.load('900 100px "Monument Extended"').then(fit);
+    addEventListener('resize', fit);
+    fit();
+  </script>
+</body>
+</html>

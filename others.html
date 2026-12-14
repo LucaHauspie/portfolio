@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
   <link rel="stylesheet" href="https://use.typekit.net/ooc3ilc.css">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Three.js for the 3D props (loaded as a module by js/props3d.js) -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script>setTimeout(function(){if(!window.__siteBooted){var t=document.querySelector('.transition');t&&t.remove();}},5000);</script>
 </head>
 <body data-page="others" class="archive others">
@@ -28,7 +30,7 @@
       </div>
     </section>
 
-    <section class="archive-grid others-grid" data-header="light"></section>
+    <section class="works__cards others-cards" data-header="light"></section>
 
     <!-- the old archive (window.ARCHIVE), now part of this page -->
     <section class="archive-hero archive-hero--sub" id="archive" data-header="light">

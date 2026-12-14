@@ -109,11 +109,18 @@
       fold = document.createElement('img');
       fold.src = p.still;
       fold.alt = `${p.title}, start screen`;
+      if (p.stillFill) {
+        hero.classList.add('project-hero--fill');
+        if (p.stillBg) { hero.style.setProperty('--fill-bg', p.stillBg); hero.classList.add('project-hero--fill-flat'); }
+        if (p.stillMobileWidth) hero.style.setProperty('--fill-w', p.stillMobileWidth);
+      }
     } else if (p.video) {
       fold = document.createElement('video');
-      Object.assign(fold, { src: p.video, muted: true, loop: true, autoplay: true, playsInline: true });
+      const tall = p.videoMobile && matchMedia('(max-aspect-ratio: 4/5)').matches; // portrait phones get the tall cut
+      Object.assign(fold, { src: Site.vsrc(tall ? p.videoMobile : p.video), poster: tall ? '' : p.cover, muted: true, loop: true, autoplay: true, playsInline: true });
       fold.setAttribute('muted', '');
       fold.setAttribute('aria-label', `${p.title}, video`);
+      if (p.videoPos && !tall) fold.style.objectPosition = p.videoPos; // the tall phone cut has its own framing
     } else {
       fold = document.createElement('iframe');
       fold.src = p.preview;
@@ -122,7 +129,7 @@
     }
     fold.className = 'project-hero__live';
     hero.prepend(fold);
-    if (p.video) {
+    if (p.video && !p.bare) {
       const t = Site.liveTitle(p);
       $('.live-title__text', t).dataset.reveal = 'lines';
       fold.after(t);
@@ -134,16 +141,33 @@
     metaBlock.appendChild(row);
     hero.after(metaBlock);
     $('.project-cover').remove();
+    if (p.protoHero) {
+      // the clickable Figma prototype, straight after the hero (it has the interactions)
+      const url = p.protoHero.replace(/&amp;/g, '&').replace(/&(scaling|content-scaling|hide-ui)=[^&]*/g, '') + '&scaling=scale-down-width&content-scaling=fixed&hide-ui=1';
+      const proto = document.createElement('section');
+      proto.className = 'proto-hero';
+      proto.innerHTML = `
+        <div class="proto-hero__frame">
+          <iframe src="https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}" title="${p.title}, clickable prototype" loading="lazy" allowfullscreen></iframe>
+        </div>
+        <div class="proto-hero__bar mono">
+          <span>(Clickable prototype, try it here)</span>
+          <a class="pill mono" href="${p.protoHero.replace(/&amp;/g, '&')}" target="_blank" rel="noopener">Open full screen <span>↗</span></a>
+        </div>`;
+      hero.after(proto);
+    }
 
     let play = () => {}, pause = () => {};
     if (p.still) {
-      // just an image — nothing to play
+      // an image: nothing to play
     } else if (p.video) {
       play = () => fold.play().catch(() => {});
       pause = () => fold.pause();
     } else {
       // the iframe ignores the pointer (so scrolling + the cursor keep working) — forward it instead
       const tell = (msg) => fold.contentWindow && fold.contentWindow.postMessage(msg, '*');
+      // keep the fold's content (e.g. popping images) out from under the nav
+      fold.addEventListener('load', () => tell({ safe: { top: ($('.header') ? $('.header').offsetHeight : 66) + 8 } }));
       if (p.previewCursor) hero.dataset.cursor = p.previewCursor;
       hero.addEventListener('pointermove', (e) => tell({ pointer: [e.clientX / innerWidth, e.clientY / innerHeight] }));
       hero.addEventListener('click', (e) => !e.target.closest('a') && tell(p.previewClick || 'burst'));
@@ -167,7 +191,7 @@
   bodyEl.insertAdjacentHTML('afterend', bodyParas.slice(1).map((x) => `<p class="project-intro__body" data-reveal="fade">${x}</p>`).join(''));
   if (p.url) {
     $$('.project-intro__body').pop().insertAdjacentHTML('afterend',
-      `<a class="pill mono project-link" href="${p.url}" target="_blank" rel="noopener" data-magnetic>${Site.t('visitLive')} <span>↗</span></a>`);
+      `<a class="pill mono project-link" href="${p.url}" target="_blank" rel="noopener" data-magnetic>${p.urlLabel || Site.t('visitLive')} <span>↗</span></a>`);
   }
 
   // final design, page by page: scrollable desktop screenshot in a browser frame + the mobile version in a phone
@@ -230,7 +254,7 @@
         <div class="concept__grid">
           ${p.conceptText.map((c, k) => {
             const v = vis[k] || {};
-            const media = v.video ? `<video src="${v.video}" poster="${v.poster || ''}" muted loop autoplay playsinline aria-hidden="true"></video>`
+            const media = v.video ? `<video src="${Site.vsrc(v.video)}" poster="${v.poster || ''}" muted loop autoplay playsinline aria-hidden="true"></video>`
               : v.img ? `<img src="${v.img}" alt="${p.title}, ${c.title}" loading="lazy">`
               : `<span class="concept__big display">${v.big || c.title}</span>`;
             return `
@@ -270,16 +294,16 @@
             // item: image path, or { video, poster, ar } for a muted looping clip
             if (it && it.video) return `
             <figure class="process__img has-img" data-reveal="clip" data-ar="${it.ar || 0.5625}">
-              <video src="${it.video}" poster="${it.poster || ''}" muted loop autoplay playsinline aria-label="${p.title}, ${r.label}"></video>
+              <video src="${Site.vsrc(it.video)}" poster="${it.poster || ''}" muted loop autoplay playsinline aria-label="${p.title}, ${r.label}"></video>
             </figure>`;
             // { film, poster, title }: a video with sound and controls (motion, case movies)
             if (it && it.film) return `
             <figure class="process__img has-img showcase__film" data-reveal="clip" data-ar="${it.ar || 1.7778}">
-              <video src="${it.film}" poster="${it.poster || ''}" controls playsinline preload="metadata" aria-label="${p.title}, ${it.title || r.label}"></video>
+              <video src="${Site.vsrc(it.film)}" poster="${it.poster || ''}" controls playsinline preload="metadata" aria-label="${p.title}, ${it.title || r.label}"></video>
               ${it.title ? `<figcaption class="mono">${it.title}</figcaption>` : ''}
             </figure>`;
             if (it && it.scroll) return `
-            <figure class="process__img has-img showcase__scroll" data-reveal="clip"${r.phone ? ' data-ar="0.462"' : ''}>
+            <figure class="process__img has-img showcase__scroll" data-reveal="clip"${it.ar || r.phone ? ` data-ar="${it.ar || 0.462}"` : ''}>
               <div class="process__scroll" data-lenis-prevent><img src="${it.src}" alt="${p.title}, ${r.label}" loading="lazy"></div>
             </figure>`;
             return `
@@ -301,6 +325,12 @@
     pr.weeks.forEach((w) => w.points && (w.points = w.points.map(esc)));
     // imgs: paths (or { src }); empty [] shows placeholder frames, false shows none.
     // Images are laid out in justified rows: same height per row, widths follow each image's proportions.
+    // the images go next to the text when they fit there: one image of any kind, or two normal images stacked
+    const side = (w) => {
+      const l = Array.isArray(w.imgs) ? w.imgs.map((it) => (it && typeof it === 'object' ? it : { src: it })) : [];
+      if (!l.length || l.some((it) => !it.src || it.large)) return false;
+      return l.length === 1 || (l.length === 2 && !l.some((it) => it.scroll));
+    };
     const imgs = (w, k) => {
       if (w.imgs === false) return '';
       // items: path, or { src, scroll: true, label } for a full-page design you scroll through inside its frame
@@ -339,11 +369,12 @@
         </div>` : ''}
         <ol class="process__weeks">
           ${pr.weeks.map((w, k) => `
-          <li class="process__week">
+          <li class="process__week${side(w) ? ' process__week--side' : ''}">
             <div class="process__side">
               <span class="process__num">${pad(k + 1)}</span>
             </div>
             <div class="process__body">
+              <div class="process__main">
               <h3 class="process__wt" data-reveal="fade">${w.title}</h3>
               ${(() => {
                 // a "---" line splits the text: the rest opens with "Read more"
@@ -355,6 +386,7 @@
               })()}
               ${w.note ? `<p class="process__note mono">(${w.note})</p>` : ''}
               ${w.points ? `<ul class="process__points mono" data-reveal="stagger">${w.points.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
+              </div>
               <div class="process__imgs">${imgs(w, k)}</div>
             </div>
           </li>`).join('')}
@@ -368,6 +400,57 @@
     const go = () => (box.scrollTop = box.scrollHeight * parseFloat(box.dataset.at));
     if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
   });
+
+  // every process image opens big: tall pages scroll in the viewer, the rest fit the screen
+  (() => {
+    const pics = $$('.process__img img');
+    if (!pics.length) return;
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="zoom" role="dialog" aria-modal="true" aria-label="${Site.t('zoomLabel')}" hidden>
+        <div class="zoom__scroll" data-lenis-prevent><img class="zoom__img" alt=""></div>
+        <button class="pill mono zoom__close" type="button">${Site.t('zoomClose')} <span>×</span></button>
+      </div>`);
+    const box = $('.zoom'), big = $('.zoom__img', box), scroller = $('.zoom__scroll', box), closeBtn = $('.zoom__close', box);
+    let back = null;
+    const close = () => {
+      if (box.hidden) return;
+      box.hidden = true;
+      document.documentElement.classList.remove('is-zoomed');
+      Site.lenis && Site.lenis.start();
+      back && back.focus({ preventScroll: true });
+    };
+    const open = (img) => {
+      back = img.closest('figure');
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      const tall = img.naturalHeight > img.naturalWidth * 1.4;
+      box.classList.toggle('zoom--tall', tall);
+      box.hidden = false;
+      scroller.scrollTop = 0;
+      document.documentElement.classList.add('is-zoomed');
+      Site.lenis && Site.lenis.stop();
+      closeBtn.focus({ preventScroll: true });
+    };
+    pics.forEach((img) => {
+      const fig = img.closest('figure');
+      fig.classList.add('is-zoomable');
+      fig.dataset.cursor = Site.t('zoomCursor');
+      fig.tabIndex = 0;
+      fig.setAttribute('role', 'button');
+      fig.setAttribute('aria-label', `${Site.t('zoomLabel')}: ${img.alt}`);
+      // a scroll frame still scrolls with the wheel; a click (not a drag) opens it
+      let down = null;
+      fig.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
+      fig.addEventListener('click', (e) => {
+        if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+        open(img);
+      });
+      fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); } });
+    });
+    closeBtn.addEventListener('click', close);
+    box.addEventListener('click', (e) => { if (e.target === box || e.target === scroller) close(); });
+    addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  })();
 
   // "Read more": open / close the rest of a long step text
   $$('.process__more-btn').forEach((btn) => btn.addEventListener('click', () => {
@@ -406,7 +489,7 @@
       <section class="project-film" id="film">
         <div class="project-film__inner">
           <div class="project-film__head mono"><span>${Site.t('filmLabel')}</span><span>${Site.t('filmSound')}</span></div>
-          <video class="project-film__video" src="${p.film}" poster="${p.cover}" controls playsinline preload="metadata"></video>
+          <video class="project-film__video" src="${Site.vsrc(p.film)}" poster="${p.cover}" controls playsinline preload="metadata"></video>
         </div>
       </section>`);
     const film = $('.project-film__video');

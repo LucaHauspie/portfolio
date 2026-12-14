@@ -34,7 +34,8 @@
     if (!p.video) return frame(p);
     const v = document.createElement('video');
     v.className = 'preview-frame preview-video';
-    v.src = p.video;
+    if (p.videoPos) v.style.objectPosition = p.videoPos; // keeps the clip's own title in view when the sides get cropped
+    v.src = Site.vsrc(p.video);
     v.muted = true;
     v.setAttribute('muted', '');
     v.loop = true;
@@ -81,21 +82,39 @@
   const thumbs = $$('.thumb', strip);
   // hover a project: its live preview (fold, clip or still) takes over the whole hero,
   // growing out of the thumbnail and shrinking back into it. The other thumbnails step back.
+  // the free band of the hero: under the nav, above the project strip (the strip's layout box ignores the thumbs' scaling)
+  const safeBand = () => {
+    const h = hero.getBoundingClientRect();
+    const head = $('.header');
+    return {
+      top: (head ? head.offsetHeight : 66) + 8,
+      bottom: Math.max(0, h.bottom - strip.getBoundingClientRect().top) + 16,
+    };
+  };
   const takeovers = P.map((p, i) => {
     if (!hasLive(p)) return null;
     const layer = document.createElement('div');
     layer.className = 'hero__takeover';
     const f = layer.appendChild(liveEl(p));
-    if (p.video) layer.appendChild(Site.liveTitle(p));
+    if (p.video && !p.bare) layer.appendChild(Site.liveTitle(p));
     if (f.tagName === 'IFRAME') {
       f.addEventListener('load', () => {
         if (!f.getAttribute('src')) return; // the empty iframe fires 'load' before its real src is set
         tell(f, { corners: false }); // the project strip sits where the fold's corner texts would be
+        tell(f, { safe: safeBand() }); // keep the fold's type clear of the nav and the project strip
         if (current === i) tell(f, 'play');
       });
     }
     hero.appendChild(layer);
     return layer;
+  });
+  let bandTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(bandTimer);
+    bandTimer = setTimeout(() => takeovers.forEach((layer) => {
+      const f = layer && layer.firstElementChild;
+      if (f && f.tagName === 'IFRAME' && f.getAttribute('src')) tell(f, { safe: safeBand() });
+    }), 150);
   });
   // clip-path that matches a thumbnail, so the takeover grows out of it
   const thumbClip = (i) => {
@@ -182,6 +201,20 @@
 
   /* ----------------------------------------------------------------- WORKS */
 
+  // the sixth card: a way through to Mooore work, its covers as a mosaic
+  function moreCard() {
+    const O = window.OTHER || [];
+    if (!O.length) return '';
+    return `
+    <a class="card card--more" href="others.html" data-label="${Site.t('othersTitle')}" data-cursor="${Site.t('othersTitle')}">
+      <span class="card__media"><span class="more-mosaic more-mosaic--${Math.min(O.length, 3)}">${O.slice(0, 3).map((o) => `<img src="${o.cover}" alt="" loading="lazy">`).join('')}</span></span>
+      <span class="card__text">
+        <h3 class="card__title display">${Site.t('othersTitle')}</h3>
+        <span class="card__meta mono"><span>${O.map((o) => o.title).join(', ')}</span><span>${O.length} more projects <span class="card__arrow">→</span></span></span>
+      </span>
+    </a>`;
+  }
+
   // one card per project, all the same size, two by two
   const cards = $('.works__cards');
   cards.innerHTML = P.map((p, i) => `
@@ -191,7 +224,7 @@
         <h3 class="card__title display">${p.title}</h3>
         <span class="card__meta mono"><span>${p.tags.join(', ')}</span><span>${p.year} <span class="card__arrow">→</span></span></span>
       </span>
-    </a>`).join('');
+    </a>`).join('') + moreCard();
   cards.dataset.reveal = 'stagger';
 
 })();

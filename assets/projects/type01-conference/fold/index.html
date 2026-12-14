@@ -59,7 +59,8 @@
     .stage {
       position: fixed;
       left: 50%;
-      top: 50%;
+      /* centred in the band the parent page leaves free (between its nav and its project strip) */
+      top: calc(var(--band-top, 0px) + (100% - var(--band-top, 0px) - var(--band-bottom, 0px)) / 2);
       width: 1524px;
       height: 764px;
       transform: translate(-50%, calc(-50% - var(--lift, 0px))) scale(var(--s, 1));
@@ -102,7 +103,7 @@
 
     .tag {
       right: 94px;
-      top: 606px;
+      top: 590px;
       text-align: right;
       font-size: 24px;
       line-height: 1.02;
@@ -180,16 +181,26 @@
       const tall = document.querySelector('.stage--tall');
 
       // pick the artboard for the screen's shape and fit it (a bit of breathing room around it)
+      // the parent page can post { safe: { top, bottom } } (px): the space its own UI takes
+      const safe = { top: 0, bottom: 0 };
+      const root = document.documentElement.style;
       const fit = () => {
         const isTall = innerWidth / innerHeight < 0.85;
         document.documentElement.classList.toggle('is-tall', isTall);
         const [stage, w, h] = isTall ? [tall, 704, 1006] : [wide, 1524, 764];
-        stage.style.setProperty('--s', Math.min(innerWidth / w, innerHeight / h) * 0.96);
+        const band = safe.top > 0 || safe.bottom > 0;
+        root.setProperty('--band-top', `${safe.top}px`);
+        root.setProperty('--band-bottom', `${safe.bottom}px`);
+        const availH = innerHeight - safe.top - safe.bottom;
+        // in a band: a little smaller, so the type and the tag stay clear of the parent's UI
+        stage.style.setProperty('--s', Math.min(innerWidth / w, availH / h) * (band ? 0.9 : 0.96));
+        // embedded on the portfolio home without a band: sit a little higher, clear of the project strip
+        [wide, tall].forEach((st) => st.style.setProperty('--lift', params.has('embed') && !band ? '4vh' : '0px'));
       };
       fit();
       addEventListener('resize', fit);
-      // embedded on the portfolio home: sit a little higher, clear of the project strip
-      if (params.has('embed')) [wide, tall].forEach((st) => st.style.setProperty('--lift', '4vh'));
+
+      addEventListener('message', (e) => { if (e.data && e.data.safe) { Object.assign(safe, e.data.safe); fit(); } });
 
       if (still) return;
 

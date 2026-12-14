@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARK – User Scenario</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f4f1ec;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .slide {
+    background: #ffffff;
+    width: 1100px;
+    min-height: 680px;
+    padding: 52px 60px 48px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.10);
+    position: relative;
+  }
+
+  /* Header */
+  .slide-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .slide-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #1a1a1a;
+  }
+  .slide-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #1a1a1a;
+  }
+  .slide-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #4a9b6f;
+  }
+
+  /* Layout: 3 columns */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* LEFT: persona card */
+  .persona-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .persona-avatar {
+    width: 100%;
+    aspect-ratio: 1/1;
+    background: #d6cfc6;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* SVG silhouette illustration */
+  .persona-avatar svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .persona-info {
+    background: #f9f7f4;
+    border: 1px solid #e0dbd3;
+    border-top: none;
+    padding: 14px 16px;
+  }
+  .persona-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #1a1a1a;
+    margin-bottom: 2px;
+  }
+  .persona-role {
+    font-size: 12px;
+    color: #777;
+    font-weight: 400;
+    margin-bottom: 14px;
+  }
+  .persona-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #333;
+  }
+  .persona-meta .row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+  }
+  .persona-meta .label {
+    color: #888;
+    font-weight: 500;
+  }
+  .persona-meta .value {
+    color: #1a1a1a;
+    font-weight: 400;
+  }
+
+  .implant-status {
+    margin-top: 14px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 11px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.03em;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4a9b6f;
+    flex-shrink: 0;
+  }
+
+  /* MIDDLE column */
+  .middle-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .intro-block {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 20px 22px;
+  }
+  .intro-block p {
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .intro-block strong {
+    font-weight: 600;
+  }
+
+  .block {
+    border: 1px solid #e0dbd3;
+    padding: 16px 18px;
+  }
+  .block-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a9b6f;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .block ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .block ul li {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+  .block ul li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: #4a9b6f;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* Interaction block: how does Lena interact with ARK */
+  .interaction-block {
+    border: 1px solid #e0dbd3;
+    padding: 16px 18px;
+  }
+  .interaction-block .block-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a9b6f;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .interaction-block ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .interaction-block ul li {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+  .interaction-block ul li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: #4a9b6f;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* RIGHT column */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .situation-block {
+    border: 1px solid #e0dbd3;
+    padding: 16px 18px;
+  }
+  .situation-block .block-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a9b6f;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .sub-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+  .sub-label:first-of-type { margin-top: 0; }
+
+  .situation-block ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .situation-block ul li {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+  .situation-block ul li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: #4a9b6f;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .story-block {
+    border: 1px solid #e0dbd3;
+    padding: 16px 18px;
+  }
+  .story-block .block-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a9b6f;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .story-block p {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.7;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e0dbd3;
+    padding-top: 14px;
+  }
+  .footer-note {
+    font-size: 11px;
+    color: #aaa;
+    max-width: 500px;
+    line-height: 1.5;
+  }
+  .page-num {
+    font-size: 13px;
+    color: #aaa;
+    font-style: italic;
+  }
+  .ark-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: #1a1a1a;
+    letter-spacing: 0.05em;
+  }
+
+  /* highlight spans */
+  .hl-blue { background: rgba(74,155,111,0.12); padding: 0 2px; }
+  .hl-orange { background: rgba(220,140,60,0.15); padding: 0 2px; }
+  .hl-purple { background: rgba(130,80,180,0.12); padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <!-- Header -->
+  <div class="slide-header">
+    <span class="slide-number">5.</span>
+    <span class="slide-title">User Scenario</span>
+    <span class="slide-label">ARK</span>
+  </div>
+
+  <!-- 3-column layout -->
+  <div class="layout">
+
+    <!-- LEFT: Persona -->
+    <div class="persona-card">
+      <div class="persona-avatar">
+        <!-- Abstract figure illustration -->
+        <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="240" fill="#c9c2b8"/>
+          <!-- background wall line -->
+          <rect x="0" y="160" width="240" height="80" fill="#b8b0a5"/>
+          <!-- body -->
+          <ellipse cx="120" cy="210" rx="58" ry="30" fill="#4a4035"/>
+          <!-- torso/scrubs -->
+          <rect x="82" y="140" width="76" height="75" rx="8" fill="#5a7a6a"/>
+          <!-- neck -->
+          <rect x="110" y="115" width="20" height="28" rx="4" fill="#c8a882"/>
+          <!-- head -->
+          <ellipse cx="120" cy="108" rx="30" ry="34" fill="#c8a882"/>
+          <!-- hair -->
+          <ellipse cx="120" cy="82" rx="31" ry="18" fill="#3a3028"/>
+          <rect x="89" y="78" width="62" height="16" rx="4" fill="#3a3028"/>
+          <!-- implant glow on arm -->
+          <rect x="83" y="170" width="36" height="8" rx="4" fill="#4a9b6f" opacity="0.7"/>
+          <rect x="85" y="171" width="10" height="6" rx="2" fill="#7fd4a8"/>
+          <!-- hologram haze above arm -->
+          <ellipse cx="101" cy="158" rx="22" ry="8" fill="#4a9b6f" opacity="0.18"/>
+          <ellipse cx="101" cy="148" rx="16" ry="6" fill="#4a9b6f" opacity="0.10"/>
+        </svg>
+      </div>
+      <div class="persona-info">
+        <div class="persona-name">Lena Voss</div>
+        <div class="persona-role">Verpleegkundige — Medische zone 4</div>
+        <div class="persona-meta">
+          <div class="row"><span class="label">Leeftijd</span><span class="value">34</span></div>
+          <div class="row"><span class="label">Zone</span><span class="value">Medisch, sectie 4B</span></div>
+          <div class="row"><span class="label">Shift</span><span class="value">Dag (06:00–18:00)</span></div>
+          <div class="row"><span class="label">ARK-gebruik</span><span class="value">Dagelijks, continu</span></div>
+          <div class="row"><span class="label">Ervaring</span><span class="value">9 jaar zorg op aarde</span></div>
+        </div>
+        <div class="implant-status">
+          <span class="dot"></span>
+          ARK-implantaat actief · Zone 4B
+        </div>
+      </div>
+    </div>
+
+    <!-- MIDDLE column -->
+    <div class="middle-col">
+      <div class="intro-block">
+        <p>
+          <strong>Lena draait al 11 uur</strong> wanneer zone 7 begint te escaleren. Ze heeft drie patiënten in haar triage-ruimte, medicijnen die op raken en een collega die niet reageert op ARK-meldingen. Twee tikken op haar onderarm. Het hologram verschijnt boven haar pols — en ze ziet wat ze nodig heeft zonder één woord te zeggen of een scherm aan te raken.
+        </p>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Obstakels waar Lena mee te maken heeft</div>
+        <ul>
+          <li><span class="hl-orange">Medicijntekort in zone 4B</span> — aanvraag via oud systeem duurt 40+ minuten</li>
+          <li>Collega Jonas heeft drie shifts gedraaid zonder rust — <span class="hl-orange">ARK heeft het al gedetecteerd</span></li>
+          <li>Gang tussen zone 4 en opslag geblokkeerd door incident in zone 6</li>
+          <li>Zone 7 kleurt paars op de kaart — sociaal gespannen, onrust</li>
+        </ul>
+      </div>
+
+      <div class="interaction-block">
+        <div class="block-title">Hoe Lena ARK gebruikt</div>
+        <ul>
+          <li>Twee tikken: hologram toont thermische kaart, haar takenlast, status zone 4B</li>
+          <li>Spreekt "tekort" — ARK registreert direct, oranje melding naar zone-coördinator</li>
+          <li>Ziet dat ARK Jonas' shift al heeft aangepast — twee uur rust, geen actie van haar nodig</li>
+          <li><span class="hl-blue">ARK berekent alternatieve route via zone 9</span> voor medicijnlevering</li>
+          <li>Ventielklep-voorstel verschijnt voor zone 7 — Lena keurt het goed met één tik</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT column -->
+    <div class="right-col">
+      <div class="situation-block">
+        <div class="block-title">Lena's situatie</div>
+        <div class="sub-label">Doelen & motivaties</div>
+        <ul>
+          <li>Haar patiënten veilig houden zonder het systeem te bevechten</li>
+          <li>Weten wat er in de rest van het schip gebeurt — <em>niet</em> gefilterd</li>
+          <li>Haar team beschermen tegen overbelasting</li>
+        </ul>
+        <div class="sub-label">Kernwoorden</div>
+        <p style="font-size:12px;color:#555;line-height:1.6;margin-top:2px;">
+          triage, stress, medicijnrouting, zonestatus, patrouille, hologram, cortisol, shift, autonomie
+        </p>
+      </div>
+
+      <div class="story-block">
+        <div class="block-title">Lena's verhaal</div>
+        <p>
+          Lena is verpleegkundige geworden omdat ze mensen wil helpen — niet omdat ze goed is in systemen. Op aarde had ze een team, een vaste structuur, een raam. Op het schip heeft ze ARK.
+        </p>
+        <p style="margin-top:10px;">
+          Ze vertrouwt het implantaat omdat het <span class="hl-blue">haar niet oordeelt en niet waarschuwt</span> — het handelt. Toen haar cortisolniveau vorige week piek­te na vier opeenvolgende shifts, paste ARK haar rooster aan. Niemand vroeg haar "gaat het goed?" Er was gewoon <span class="hl-blue">ruimte in haar schema</span>.
+        </p>
+        <p style="margin-top:10px;">
+          Haar grootste angst: dat de kaart liegen gaat. Dat iemand het systeem beheert als politiek instrument. Ze wil weten <span class="hl-purple">wie ARK beheert</span> — en dat het niemand is die boven haar staat in de hiërarchie.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="ark-logo">ARK</div>
+    <div class="footer-note">
+      User scenario toont hoe één werkvloermedewerker ARK ervaart tijdens een crisissituatie aan boord. Naam en rol zijn fictief; gedrag is gebaseerd op designprincipes van het ARK-concept.
+    </div>
+    <div class="page-num">User Scenario · ARK</div>
+  </div>
+
+</div>
+</body>
+</html>

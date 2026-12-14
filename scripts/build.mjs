@@ -32,6 +32,7 @@ for (const entry of INCLUDE) {
   const list = fs.statSync(src).isDirectory() ? walk(src) : [src];
   for (const file of list) {
     if (path.basename(file) === '.DS_Store') continue;
+    if (file.includes(`${path.sep}_source${path.sep}`) || /\.blend\d*$/.test(file)) continue; // originals (Blender files, full-size renders, screenshots) stay local
     const out = path.join(DIST, path.relative(ROOT, file));
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const ext = path.extname(file);

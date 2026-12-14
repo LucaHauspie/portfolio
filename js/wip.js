@@ -48,7 +48,7 @@
       return `
         <div class="wip-pic">
           ${w.video
-            ? `<video src="${w.video}" poster="${w.poster || ''}" muted loop autoplay playsinline aria-label="${esc(w.title)}"></video>`
+            ? `<video src="${Site.vsrc(w.video)}" poster="${w.poster || ''}" muted loop autoplay playsinline aria-label="${esc(w.title)}"></video>`
             : `<img src="${w.img}" alt="${esc(w.title)}" loading="lazy">`}
         </div>`;
     };

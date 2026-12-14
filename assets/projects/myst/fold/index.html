@@ -43,13 +43,19 @@
     /* only the Lottie is inverted (it's drawn in off-white for a dark screen) — not the subtitle */
     .logo { position: absolute; inset: 0; filter: invert(1) hue-rotate(180deg); }
     .is-embed { --lift: 5vh; }
+    /* the parent said where its UI is (nav on top, project strip below): a bit smaller, centred in the band between */
+    .has-band { --lift: 0px; }
+    .has-band .logo-wrap { top: calc(var(--band-top, 0px) + (100% - var(--band-top, 0px) - var(--band-bottom, 0px)) / 2); }
+    @media (min-aspect-ratio: 17/20) {
+      .has-band .logo-wrap { width: min(60vw, calc((100vh - var(--band-top, 0px) - var(--band-bottom, 0px)) * 1.85)); }
+    }
 
     /* the Lottie's "BY STAD ANTWERPEN" image is swapped for our own subtitle */
     #logo image { display: none; }
     @font-face { font-family: 'SunAntwerpen'; src: url('../fonts/SunAntwerpen-Regular.otf') format('opentype'); }
     .sub {
       position: absolute;
-      left: 0; right: 0;
+      left: -4%; right: 0; /* a touch left of the square's middle, under the logo's visual centre */
       top: 67%;
       text-align: center;
       font-family: 'SunAntwerpen', Helvetica, Arial, sans-serif;
@@ -112,6 +118,13 @@
       });
 
       addEventListener('message', (e) => {
+        // the parent page's own UI (px): { safe: { top, bottom } }
+        if (e.data && e.data.safe) {
+          const { top = 0, bottom = 0 } = e.data.safe;
+          document.documentElement.classList.toggle('has-band', top > 0 || bottom > 0);
+          document.documentElement.style.setProperty('--band-top', `${top}px`);
+          document.documentElement.style.setProperty('--band-bottom', `${bottom}px`);
+        }
         if (e.data === 'play') play();
         if (e.data === 'pause') anim.pause();
       });
