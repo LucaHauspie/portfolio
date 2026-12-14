@@ -14,7 +14,7 @@ const DIST = path.join(ROOT, 'dist');
 // what the site needs: pages, styles, scripts, texts, assets and the favicon
 const INCLUDE = [
   'index.html', 'about.html', 'archive.html', 'contact.html', 'project.html', 'wip.html', 'others.html',
-  'favicon.svg', '.nojekyll',
+  'favicon.svg', 'favicon-32.png', 'favicon.ico', 'apple-touch-icon.png', '.nojekyll',
   'css', 'js', 'content', 'assets',
 ];
 
