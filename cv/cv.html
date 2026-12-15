@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Luca Hauspie, CV 2026 / 2027</title>
+  <!--
+    CV in the portfolio's style, one A4 page.
+    Render to PDF through the local server (the Typekit fonts only load there):
+      Chrome: open http://localhost:8000/cv/cv.html (npm start), Print, Save as PDF, margins None, background graphics on.
+  -->
+  <link rel="stylesheet" href="https://use.typekit.net/ooc3ilc.css">
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    :root {
+      --ink: #1b1a18;
+      --paper: #fbfbf9;
+      --blue: #1a28ff;
+      --yellow: #f0ff2e;
+      --line: color-mix(in srgb, var(--blue) 35%, transparent);
+      --grey: rgba(27, 26, 24, 0.6);
+      --pad: 13mm;
+      --title: owners-xnarrow, 'owners', 'Helvetica Neue', Arial, sans-serif;
+      --name: owners-narrow, 'owners', 'Helvetica Neue', Arial, sans-serif;
+      --text: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 210mm;
+      height: 297mm;
+    }
+
+    body {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--paper);
+      /* the site's faint grid */
+      background-image:
+        linear-gradient(rgba(128, 128, 128, 0.11) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(128, 128, 128, 0.11) 1px, transparent 1px);
+      background-size: 15mm 15mm;
+      background-position: -1px -1px;
+      color: var(--ink);
+      font-family: var(--text);
+      font-size: 9.2pt;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0 0 15mm 0;
+      padding: 10mm var(--pad) 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page>* {
+      flex-shrink: 0;
+    }
+
+    /* small uppercase labels, like the site's .mono */
+    .label {
+      font-size: 6.8pt;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 300;
+      color: var(--grey);
+    }
+
+    .label--blue {
+      color: var(--blue);
+      font-weight: 400;
+    }
+
+    /* ---------- head: the name like the site's titles, yellow face with a blue outline ---------- */
+    .head {
+      display: grid;
+      grid-template-columns: 1fr auto 32mm;
+      column-gap: 6mm;
+      align-items: end;
+    }
+
+    .name {
+      font-family: var(--title);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 60pt;
+      line-height: 0.86;
+      letter-spacing: 0.05em;
+      color: var(--yellow);
+      -webkit-text-stroke: 0.04em var(--blue);
+      paint-order: stroke fill;
+      margin-left: 1mm;
+    }
+
+    .role {
+      text-align: right;
+      padding-bottom: 1mm;
+    }
+
+    .role p+p {
+      margin-top: 1.6mm;
+    }
+
+    .role__big {
+      font-family: var(--name);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 13pt;
+      line-height: 1;
+    }
+
+    .portrait {
+      width: 32mm;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: 50% 30%;
+      border: 2px solid var(--blue);
+      display: block;
+    }
+
+    /* the blue/yellow tape from the Mooore work frames */
+    .tape {
+      height: 2.2mm;
+      margin-top: 4.5mm;
+      background: repeating-linear-gradient(-45deg, var(--blue) 0 7mm, var(--yellow) 7mm 9.5mm);
+    }
+
+    /* facts row, like the project facts (blue key, Owners value) */
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .fact {
+      padding: 3mm 0 3mm;
+    }
+
+    .fact+.fact {
+      padding-left: 4mm;
+      border-left: 1px solid var(--line);
+    }
+
+    .fact__v {
+      font-family: var(--name);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 12.5pt;
+      line-height: 1.05;
+      margin-top: 1mm;
+    }
+
+    /* ---------- body: two columns ---------- */
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 64mm;
+      column-gap: 9mm;
+      margin-top: 5mm;
+    }
+
+    .col>section+section {
+      margin-top: 5.5mm;
+    }
+
+    h2 {
+      font-family: var(--title);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 20pt;
+      line-height: 0.9;
+      letter-spacing: 0.005em;
+      padding-bottom: 2mm;
+      border-bottom: 1px solid var(--blue);
+    }
+
+    .profile {
+      margin-top: 3mm;
+      font-size: 9.6pt;
+      line-height: 1.5;
+    }
+
+    /* rows like the skills list: Owners name left, small grey descriptor right */
+    .rows {
+      list-style: none;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 4mm;
+      row-gap: 0.6mm;
+      align-items: baseline;
+      padding: 2.1mm 0 2mm;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row__name {
+      font-family: var(--name);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 12.5pt;
+      line-height: 1;
+    }
+
+    .row__when {
+      text-align: right;
+    }
+
+    .row__what {
+      grid-column: 1 / -1;
+      font-size: 8.6pt;
+      color: var(--grey);
+      line-height: 1.35;
+    }
+
+    .skillgroup+.skillgroup {
+      margin-top: 0;
+    }
+
+    .skillgroup {
+      padding: 2.1mm 0 2mm;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .skillgroup p:last-child {
+      margin-top: 0.8mm;
+      font-size: 8.8pt;
+      line-height: 1.4;
+    }
+
+    .langs .row {
+      padding: 1.5mm 0 1.4mm;
+    }
+
+    .langs .row__name {
+      font-size: 11pt;
+    }
+
+    .next {
+      margin-top: 2.6mm;
+      font-size: 8.8pt;
+      line-height: 1.45;
+    }
+
+    /* ---------- foot: black, like the site footer ---------- */
+    .foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 15mm;
+      background: #111;
+      color: #f4f3ee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4mm;
+      padding: 0 var(--pad);
+      font-size: 7.4pt;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .foot a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .foot .mail {
+      background: var(--blue);
+      color: var(--yellow);
+      padding: 1.8mm 3mm;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header class="head">
+      <h1 class="name">Luca<br>Hauspie</h1>
+      <div class="role">
+        <p class="label label--blue">(CV) 2026 / 2027</p>
+        <p class="role__big">Digital designer &amp;<br>creative developer</p>
+      </div>
+      <img class="portrait" src="../assets/about/portrait.webp" alt="Luca Hauspie">
+    </header>
+
+    <div class="tape" aria-hidden="true"></div>
+    <div class="facts">
+      <div class="fact">
+        <p class="label label--blue">(Based in)</p>
+        <p class="fact__v">Kortrijk, Belgium</p>
+      </div>
+      <div class="fact">
+        <p class="label label--blue">(Studying at)</p>
+        <p class="fact__v">Howest, DEVINE</p>
+      </div>
+      <div class="fact">
+        <p class="label label--blue">(Focus)</p>
+        <p class="fact__v">Motion, identity &amp; live visuals</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <section>
+          <h2>Profile</h2>
+          <p class="profile">Digital designer and creative developer from Belgium, studying Digital Design &amp;
+            Development at Howest. I create identities, websites, motion and interactive experiences and often code them
+            too! I’m drawn to things that feel young and full of energy: skateboarding, street culture, bold visuals and
+            anything that moves fast. I like work with attitude and pushing an idea a little further until I can
+            actually impress people.</p>
+        </section>
+
+        <section>
+          <h2>Selected work</h2>
+          <ul class="rows">
+            <li class="row"><span class="row__name">Myst</span><span class="row__when label">Jun 2026</span><span
+                class="row__what">App design, motion &amp; installation. Group project for Visit Antwerp</span></li>
+            <li class="row"><span class="row__name">Juke Snowboards</span><span class="row__when label">Apr
+                2026</span><span class="row__what">Concept, animation &amp; edit. Kickstarter campaign video</span></li>
+            <li class="row"><span class="row__name">Too Wild To Be Contained</span><span class="row__when label">Jan
+                2026</span><span class="row__what">Concept, design &amp; development. Interactive storytelling
+                site</span></li>
+            <li class="row"><span class="row__name">Type01 Conference</span><span class="row__when label">Dec
+                2025</span><span class="row__what">Responsive webdesign. UI &amp; typography</span></li>
+            <li class="row"><span class="row__name">TWOJEYS</span><span class="row__when label">Oct 2026</span><span
+                class="row__what">3D modeling &amp; animation</span></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Experience</h2>
+          <ul class="rows">
+            <li class="row"><span class="row__name">Municipality</span><span class="row__when label">1 year</span><span
+                class="row__what">Events department, student job</span></li>
+            <li class="row"><span class="row__name">Frituur De Maretak</span><span class="row__when label">4
+                years</span><span class="row__what">Student job</span></li>
+            <li class="row"><span class="row__name">Student council</span><span class="row__when label">High
+                school</span><span class="row__what">Head of the student council</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="col">
+        <section>
+          <h2>Education</h2>
+          <ul class="rows">
+            <li class="row"><span class="row__name">Howest</span><span class="row__when label">2024 to now</span><span
+                class="row__what">Digital Design &amp; Development (DEVINE), Kortrijk. 3rd year.</span></li>
+            <li class="row"><span class="row__name">Immaculata</span><span class="row__when label">2018 to
+                2024</span><span class="row__what">De Panne. Latin (4 years), Science &amp; Languages (2 years)</span>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Skills</h2>
+          <div class="skillgroup">
+            <p class="label label--blue">(Design)</p>
+            <p>Motion, webdesign, graphic design, branding, UX/UI, interactive media</p>
+          </div>
+          <div class="skillgroup">
+            <p class="label label--blue">(Tools)</p>
+            <p>Figma, Photoshop, Illustrator, After Effects, MadMapper, Blender, TouchDesigner</p>
+          </div>
+          <div class="skillgroup">
+            <p class="label label--blue">(Code)</p>
+            <p>HTML, CSS, JavaScript, React (Native), GSAP, ml5, Arduino, WebGPU / Three.js (learning)</p>
+          </div>
+        </section>
+
+        <section class="langs">
+          <h2>Languages</h2>
+          <ul class="rows">
+            <li class="row"><span class="row__name">Dutch</span><span class="row__when label">Mother tongue</span></li>
+            <li class="row"><span class="row__name">English</span><span class="row__when label">Advanced</span></li>
+            <li class="row"><span class="row__name">French</span><span class="row__when label">Good</span></li>
+            <li class="row"><span class="row__name">German</span><span class="row__when label">Basic</span></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next</h2>
+          <p class="next">A 5-week passion project about visuals for shows and concerts. Learning Resolume and going
+            deeper into TouchDesigner.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <a class="mail" href="mailto:lucahauspie@gmail.com">lucahauspie@gmail.com</a>
+    <a href="https://lucahauspie.github.io/portfolio/">lucahauspie.github.io/portfolio</a>
+    <a href="https://www.instagram.com/luca.gfxdesign/">IG @luca.gfxdesign</a>
+    <a href="tel:+32470558810">+32 470 55 88 10</a>
+  </footer>
+</body>
+
+</html>

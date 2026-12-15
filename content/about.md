@@ -39,6 +39,7 @@ I’ve always been drawn to things that feel young and full of energy. Think of 
 
 ## Visual tools
 
+- Figma | Interface & prototyping | Miles & Meals, Thrive, Type01 Conference
 - Photoshop | Image
 - Illustrator | Vector
 - After Effects | Motion | Juke Snowboards
